@@ -1,0 +1,76 @@
+"""Market data API routes: provider health, ingestion, OHLCV history, and quotes."""
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.deps import get_current_user, require_permission
+from app.core.exceptions import NotFoundError
+from app.database.session import get_db
+from app.market_data.base import ProviderHealth, QuoteSnapshot
+from app.models.user import User
+from app.schemas.market_data import (
+    CandleIngestRequest,
+    CandleIngestResponse,
+    HistoricalCandlesResponse,
+)
+from app.services.market_data_service import (
+    fetch_symbol_candles,
+    fetch_symbol_quote,
+    get_providers_health,
+    ingest_symbol_candles,
+)
+
+router = APIRouter(prefix="/market-data", tags=["Market Data"])
+
+
+@router.get("/providers/health", response_model=list[ProviderHealth])
+async def providers_health(_: User = Depends(get_current_user)) -> list[ProviderHealth]:
+    return await get_providers_health()
+
+
+@router.post("/candles/ingest", response_model=CandleIngestResponse)
+async def ingest_candles_endpoint(
+    payload: CandleIngestRequest,
+    _: User = Depends(require_permission("scanner:write")),
+    db: AsyncSession = Depends(get_db),
+) -> CandleIngestResponse:
+    inserted, quality = await ingest_symbol_candles(
+        db, payload.canonical_symbol, payload.timeframe, payload.bars
+    )
+    return CandleIngestResponse(
+        canonical_symbol=payload.canonical_symbol,
+        timeframe=payload.timeframe,
+        inserted=inserted,
+        quality=quality,
+    )
+
+
+@router.get("/candles/{symbol}", response_model=HistoricalCandlesResponse)
+async def get_candles_endpoint(
+    symbol: str,
+    timeframe: str = Query(default="1D"),
+    limit: int = Query(default=250, ge=1, le=2000),
+    _: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> HistoricalCandlesResponse:
+    bars, freshness, quality = await fetch_symbol_candles(db, symbol, timeframe, limit)
+    return HistoricalCandlesResponse(
+        canonical_symbol=symbol,
+        timeframe=timeframe,
+        count=len(bars),
+        freshness=freshness,
+        quality=quality,
+        candles=bars,
+    )
+
+
+@router.get("/quote/{symbol}", response_model=QuoteSnapshot)
+async def get_quote_endpoint(
+    symbol: str,
+    _: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> QuoteSnapshot:
+    quote = await fetch_symbol_quote(db, symbol)
+    if quote is None:
+        raise NotFoundError(f"No quote or stored candles available for '{symbol}'")
+    return quote

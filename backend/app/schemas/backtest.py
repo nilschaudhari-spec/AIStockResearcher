@@ -29,6 +29,7 @@ class BacktestRequest(BaseModel):
     timeframe: str = "1D"
     initial_capital: float = Field(default=1_000_000.0, gt=0)
     strategy_id: str | None = None
+    benchmark_symbol: str | None = None
     strategy_config: dict[str, Any] = Field(default_factory=dict)
     run_walk_forward: bool = True
     run_monte_carlo: bool = True

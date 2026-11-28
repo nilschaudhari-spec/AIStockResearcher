@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.reports.portfolio_report import build_portfolio_report
 from app.api.deps import require_permission
 from app.database.session import get_db
 from app.models.user import User
@@ -60,6 +61,16 @@ async def portfolio_analysis(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     return await get_portfolio_analysis(db, current_user.id, portfolio_id)
+
+
+@router.get("/{portfolio_id}/report")
+async def portfolio_report(
+    portfolio_id: str,
+    current_user: User = Depends(require_permission("portfolio:read")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    analysis = await get_portfolio_analysis(db, current_user.id, portfolio_id)
+    return build_portfolio_report(analysis)
 
 
 @watchlists_router.post("", response_model=WatchlistOut, status_code=status.HTTP_201_CREATED)

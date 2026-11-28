@@ -22,6 +22,8 @@ dependencies = [
     "pandas>=2.2.0",
     "redis>=5.2.0",
     "celery>=5.4.0",
+    "langgraph>=0.2.0",
+    "langchain-core>=0.3.0",
     "email-validator>=2.2.0",
     "python-multipart>=0.0.12",
 ]

@@ -55,7 +55,14 @@ async def execute_and_save_backtest(
         if strat:
             cfg = {**strat.parameters, **cfg}
 
-    res = run_backtest(bars, cfg, initial_capital=req.initial_capital)
+    benchmark_bars = None
+    if req.benchmark_symbol:
+        try:
+            benchmark_bars, _, _ = await fetch_symbol_candles(db, req.benchmark_symbol, req.timeframe, limit=1000)
+        except NotFoundError:
+            benchmark_bars = None
+
+    res = run_backtest(bars, cfg, initial_capital=req.initial_capital, benchmark_bars=benchmark_bars)
     walk_forward = run_walk_forward(bars, cfg, initial_capital=req.initial_capital) if req.run_walk_forward else None
     monte_carlo = (
         run_monte_carlo([t["net_pnl"] for t in res["trades"]], initial_capital=req.initial_capital)

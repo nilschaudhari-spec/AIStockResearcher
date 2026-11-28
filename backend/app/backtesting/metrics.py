@@ -1,4 +1,4 @@
-"""Backtesting performance metrics: CAGR, Sharpe, Sortino, Profit Factor, Drawdown, Monthly."""
+"""Backtesting performance metrics: CAGR, Sharpe, Sortino, Profit Factor, Drawdown, Monthly & Benchmark."""
 
 import math
 from collections import defaultdict
@@ -10,6 +10,7 @@ def compute_backtest_metrics(
     trades: list[dict],
     bars_in_position: int,
     total_bars: int,
+    benchmark_closes: list[float] | None = None,
 ) -> dict:
     if not equity_curve:
         return {
@@ -26,6 +27,8 @@ def compute_backtest_metrics(
             "exposure_pct": 0.0,
             "total_trades": 0,
             "monthly_returns": {},
+            "benchmark_return_pct": None,
+            "alpha_pct": None,
         }
 
     final_eq = equity_curve[-1]["equity"]
@@ -44,7 +47,6 @@ def compute_backtest_metrics(
     avg_loss = (sum(losses) / len(losses)) if losses else 0.0
     expectancy = (sum(pnls) / len(pnls)) if pnls else 0.0
 
-    # Equity curve drawdown & returns
     peak = equity_curve[0]["equity"]
     max_dd = 0.0
     daily_rets: list[float] = []
@@ -85,6 +87,12 @@ def compute_backtest_metrics(
             comp *= 1.0 + r
         monthly_returns[ym] = round((comp - 1.0) * 100.0, 2)
 
+    bench_ret: float | None = None
+    alpha: float | None = None
+    if benchmark_closes and len(benchmark_closes) >= 2 and benchmark_closes[0] > 0:
+        bench_ret = round(((benchmark_closes[-1] - benchmark_closes[0]) / benchmark_closes[0]) * 100.0, 2)
+        alpha = round(total_ret - bench_ret, 2)
+
     return {
         "total_return_pct": round(total_ret, 2),
         "cagr_pct": round(cagr, 2),
@@ -99,4 +107,6 @@ def compute_backtest_metrics(
         "exposure_pct": round((bars_in_position / max(1, total_bars)) * 100.0, 2),
         "total_trades": len(trades),
         "monthly_returns": monthly_returns,
+        "benchmark_return_pct": bench_ret,
+        "alpha_pct": alpha,
     }

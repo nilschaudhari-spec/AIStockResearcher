@@ -12,52 +12,82 @@ import { apiRequest } from "@/services/api_client";
 import { runScanner } from "@/services/scanner_service";
 import { ScannerResultItem } from "@/types/scanner";
 
+interface QuoteResp {
+  canonical_symbol: string;
+  last_price: number;
+  change_pct: number;
+}
+
 export default function DashboardPage() {
+  const [indices, setIndices] = useState<Array<{ name: string; symbol: string; price: number; changePct: number }>>([]);
+  const [sectors, setSectors] = useState<Array<{ sector: string; changePct: number }>>([]);
+  const [regimeLabel, setRegimeLabel] = useState<string>("Not computed");
+  const [advances, setAdvances] = useState(0);
+  const [declines, setDeclines] = useState(0);
   const [scanItems, setScanItems] = useState<ScannerResultItem[]>([]);
   const [news, setNews] = useState<Array<Record<string, unknown>>>([]);
   const [workflows, setWorkflows] = useState<Array<Record<string, unknown>>>([]);
 
   useEffect(() => {
+    const tracked: Array<[string, string]> = [
+      ["Nifty 50", "NSE:NIFTY50"],
+      ["Reliance", "NSE:RELIANCE"],
+      ["TCS", "NSE:TCS"],
+      ["MCX Gold", "MCX:GOLD"],
+    ];
+
+    Promise.allSettled(
+      tracked.map(async ([name, symbol]) => {
+        const q = await apiRequest<QuoteResp>(`/market-data/quote/${encodeURIComponent(symbol)}`);
+        return { name, symbol, price: q.last_price, changePct: q.change_pct };
+      })
+    ).then((results) => {
+      const loaded = results
+        .filter((r): r is PromiseFulfilledResult<{ name: string; symbol: string; price: number; changePct: number }> => r.status === "fulfilled")
+        .map((r) => r.value);
+      setIndices(loaded);
+    });
+
+    apiRequest<{
+      regime: string;
+      breadth: { advances: number; declines: number };
+      top_sectors: Array<{ sector: string; avg_return_pct: number }>;
+    }>("/market-data/regime")
+      .then((reg) => {
+        setRegimeLabel(reg.regime);
+        setAdvances(reg.breadth.advances);
+        setDeclines(reg.breadth.declines);
+        setSectors(reg.top_sectors.map((s) => ({ sector: s.sector, changePct: s.avg_return_pct })));
+      })
+      .catch(() => { });
+
     runScanner({ filters: { timeframe: "1D" }, page: 1, page_size: 10 })
       .then((res) => setScanItems(res.results))
-      .catch(() => {});
+      .catch(() => { });
     apiRequest<{ articles: Array<Record<string, unknown>> }>("/news")
       .then((res) => setNews(res.articles))
-      .catch(() => {});
+      .catch(() => { });
     apiRequest<Array<Record<string, unknown>>>("/agents/workflows")
       .then(setWorkflows)
-      .catch(() => {});
+      .catch(() => { });
   }, []);
-
-  const advances = scanItems.filter((i) => i.change_pct > 0).length;
-  const declines = scanItems.filter((i) => i.change_pct < 0).length;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Indian Market Intelligence Dashboard"
-        subtitle="NSE · BSE · MCX overview, market breadth, scanner alerts, news & AI workflows"
+        subtitle={`NSE · BSE · MCX live stored quotes, regime (${regimeLabel}), breadth, scanner & AI workflows`}
       />
-      <MarketOverview
-        indices={[
-          { name: "Nifty 50", symbol: "NSE:NIFTY50", price: 24410, changePct: 0.42 },
-          { name: "BSE Sensex", symbol: "BSE:SENSEX", price: 80120, changePct: 0.38 },
-          { name: "Nifty Bank", symbol: "NSE:BANKNIFTY", price: 52180, changePct: 0.61 },
-          { name: "MCX Gold", symbol: "MCX:GOLD", price: 76540, changePct: -0.15 },
-        ]}
-      />
+      {indices.length > 0 ? (
+        <MarketOverview indices={indices} />
+      ) : (
+        <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 p-4 text-xs text-slate-400">
+          No stored market quotes loaded yet. Sign in and seed sample historical data from Admin or ingest OHLCV via API.
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <MarketBreadth advances={advances || 6} declines={declines || 4} />
-        <SectorHeatmap
-          sectors={[
-            { sector: "IT", changePct: 1.24 },
-            { sector: "Banking", changePct: 0.85 },
-            { sector: "Energy", changePct: 0.41 },
-            { sector: "Infrastructure", changePct: 0.92 },
-            { sector: "Telecom", changePct: -0.31 },
-            { sector: "Precious Metals", changePct: -0.15 },
-          ]}
-        />
+        <MarketBreadth advances={advances} declines={declines} />
+        <SectorHeatmap sectors={sectors} />
         <ScannerSummary items={scanItems} />
         <NewsSummary articles={news} />
       </div>

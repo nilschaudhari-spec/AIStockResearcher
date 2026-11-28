@@ -13,6 +13,12 @@ class ResearchRunRequest(BaseModel):
     research_type: str | None = None
     include_backtest: bool = True
     ai_provider: str | None = None
+    require_human_approval: bool = False
+
+
+class WorkflowApprovalRequest(BaseModel):
+    approved: bool = True
+    reviewer_notes: str = ""
 
 
 class ResearchReportSummaryOut(BaseModel):

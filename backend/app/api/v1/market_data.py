@@ -7,18 +7,21 @@ from app.api.deps import get_current_user, require_permission
 from app.core.exceptions import NotFoundError
 from app.database.session import get_db
 from app.market_data.base import ProviderHealth, QuoteSnapshot
+from app.market_regime.classifier import classify_market_regime
 from app.models.user import User
 from app.schemas.market_data import (
     CandleIngestRequest,
     CandleIngestResponse,
     HistoricalCandlesResponse,
 )
+from app.schemas.scanner import ScannerRunRequest
 from app.services.market_data_service import (
     fetch_symbol_candles,
     fetch_symbol_quote,
     get_providers_health,
     ingest_symbol_candles,
 )
+from app.services.scanner_service import run_market_scan
 
 router = APIRouter(prefix="/market-data", tags=["Market Data"])
 
@@ -74,3 +77,28 @@ async def get_quote_endpoint(
     if quote is None:
         raise NotFoundError(f"No quote or stored candles available for '{symbol}'")
     return quote
+
+
+@router.get("/regime")
+async def get_market_regime(
+    exchange: str | None = Query(default=None),
+    _: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    scan = await run_market_scan(
+        db,
+        ScannerRunRequest(
+            filters={"exchanges": [exchange] if exchange else [], "timeframe": "1D"},
+            page=1,
+            page_size=100,
+        ),
+    )
+    items = scan.results
+    sector_rets: dict[str, list[float]] = {}
+    for it in items:
+        sector_rets.setdefault(it.sector, []).append(it.change_pct)
+    return classify_market_regime(
+        index_closes=[it.price for it in items],
+        constituent_changes_pct=[it.change_pct for it in items],
+        sector_returns=sector_rets,
+    )

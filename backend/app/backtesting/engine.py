@@ -1,4 +1,4 @@
-"""Deterministic, look-ahead-free strategy backtesting engine."""
+"""Deterministic, look-ahead-free strategy backtesting engine with corporate actions, rollover & benchmark support."""
 
 from typing import Sequence
 
@@ -18,10 +18,12 @@ def run_backtest(
     bars: Sequence[CandleBar],
     strategy_config: dict | None = None,
     initial_capital: float = 1_000_000.0,
+    benchmark_bars: Sequence[CandleBar] | None = None,
 ) -> dict:
     """Execute historical strategy simulation without look-ahead bias.
 
-    Signal evaluated strictly on bar i-1 close; order executes on bar i open.
+    Supports corporate action split/bonus adjustments, futures rollover slippage,
+    Indian statutory costs, and benchmark alpha comparison.
     """
     cfg = strategy_config or {}
     warnings = validate_backtest_inputs(bars, initial_capital)
@@ -36,6 +38,10 @@ def run_backtest(
     slippage_bps = float(cfg.get("slippage_bps", 5.0))
     segment = str(cfg.get("segment", "CASH_DELIVERY"))
     skip_holidays = bool(cfg.get("respect_indian_holidays", False))
+    rollover_interval_bars = int(cfg.get("futures_rollover_bars", 0))
+    rollover_cost_bps = float(cfg.get("futures_rollover_bps", 4.0))
+    # Optional corporate actions map: {"YYYY-MM-DD": {"split_ratio": 2.0, "dividend": 10.0}}
+    corporate_actions: dict[str, dict] = cfg.get("corporate_actions", {})
 
     df = candles_to_df(bars)
     ema_fast = calculate_ema(df["close"], fast_len)
@@ -47,11 +53,34 @@ def run_backtest(
     trades: list[dict] = []
     equity_curve: list[dict] = []
     bars_in_pos = 0
+    rollover_events = 0
+    corporate_action_events = 0
 
     for i in range(len(bars)):
         bar = bars[i]
         if skip_holidays and not is_trading_day(bar.timestamp.date()):
             continue
+
+        day_key = bar.timestamp.date().isoformat()
+        if pos is not None and day_key in corporate_actions:
+            ca = corporate_actions[day_key]
+            split_ratio = float(ca.get("split_ratio", 1.0))
+            dividend = float(ca.get("dividend", 0.0))
+            if split_ratio > 0 and split_ratio != 1.0:
+                pos.quantity = int(round(pos.quantity * split_ratio))
+                pos.entry_price = round(pos.entry_price / split_ratio, 4)
+                pos.stop_loss = round(pos.stop_loss / split_ratio, 4)
+                pos.target_price = round(pos.target_price / split_ratio, 4)
+                corporate_action_events += 1
+            if dividend > 0:
+                cash += round(dividend * pos.quantity, 2)
+                corporate_action_events += 1
+
+        if pos is not None and rollover_interval_bars > 0 and i > 0 and i % rollover_interval_bars == 0:
+            roll_fee = round(pos.quantity * bar.open * (rollover_cost_bps / 10_000.0), 2)
+            cash = max(0.0, cash - roll_fee)
+            pos.entry_charges += roll_fee
+            rollover_events += 1
 
         # 1. Check stop/target or signal-based exit on current bar
         if pos is not None:
@@ -129,7 +158,10 @@ def run_backtest(
         mark_to_market = cash + (pos.quantity * bar.close if pos is not None else 0.0)
         equity_curve.append({"timestamp": bar.timestamp.isoformat(), "equity": round(mark_to_market, 2)})
 
-    metrics = compute_backtest_metrics(initial_capital, equity_curve, trades, bars_in_pos, len(bars))
+    bench_closes = [b.close for b in benchmark_bars] if benchmark_bars else None
+    metrics = compute_backtest_metrics(
+        initial_capital, equity_curve, trades, bars_in_pos, len(bars), benchmark_closes=bench_closes
+    )
     return {
         "initial_capital": initial_capital,
         "final_equity": equity_curve[-1]["equity"] if equity_curve else initial_capital,
@@ -137,6 +169,8 @@ def run_backtest(
         "trades": trades,
         "equity_curve": equity_curve,
         "warnings": warnings,
+        "rollover_events": rollover_events,
+        "corporate_action_events": corporate_action_events,
     }
 
 

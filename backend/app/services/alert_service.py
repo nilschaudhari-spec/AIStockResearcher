@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.alert import AlertRule
 from app.services.notification_service import dispatch_notification
+from app.websocket.manager import ws_manager
 
 
 async def create_alert_rule(
@@ -81,5 +82,13 @@ async def evaluate_price_alert(
             message=f"{rule.alert_type} threshold {rule.threshold} met at price {current_price}",
             channels=rule.channels,
             dedup_key=dedup_key,
+        )
+        await ws_manager.broadcast(
+            {
+                "type": "alert_triggered",
+                "symbol": rule.canonical_symbol,
+                "alert_type": rule.alert_type,
+                "price": current_price,
+            }
         )
     return triggered

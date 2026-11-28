@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AuthBanner } from "@/components/layout/auth_banner";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 
@@ -16,7 +17,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Sidebar />
           <div className="flex flex-1 flex-col">
             <Topbar />
-            <main className="flex-1 p-6">{children}</main>
+            <main className="flex-1 p-6">
+              <AuthBanner />
+              {children}
+            </main>
           </div>
         </div>
       </body>

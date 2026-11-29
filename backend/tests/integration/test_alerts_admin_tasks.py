@@ -70,3 +70,18 @@ async def test_alerts_notifications_admin_and_calendar(app_client: AsyncClient) 
 
     chan = await app_client.get("/api/v1/notifications/channels/status", headers=headers)
     assert chan.status_code == 200
+
+    # Settings retrieval & preference persistence
+    st = await app_client.get("/api/v1/settings", headers=headers)
+    assert st.status_code == 200
+    assert st.json()["safety"]["live_trading_enabled"] is False
+    assert "user_preferences" in st.json()
+
+    upd = await app_client.patch(
+        "/api/v1/settings/preferences",
+        json={"preferences": {"default_exchange": "BSE", "max_risk_per_trade_pct": 1.0}},
+        headers=headers,
+    )
+    assert upd.status_code == 200
+    assert upd.json()["user_preferences"]["default_exchange"] == "BSE"
+    assert upd.json()["user_preferences"]["max_risk_per_trade_pct"] == 1.0

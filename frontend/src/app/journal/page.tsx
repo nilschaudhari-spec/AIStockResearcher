@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/page_header";
+import { StructuredDataCard } from "@/components/common/structured_data_card";
 import { apiRequest } from "@/services/api_client";
 
 export default function JournalPage() {
@@ -52,11 +53,7 @@ export default function JournalPage() {
         </select>
         <button className="rounded bg-blue-600 px-4 py-1.5 font-semibold text-white">Log Entry</button>
       </form>
-      {summary && (
-        <pre className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-200 overflow-auto">
-          {JSON.stringify(summary, null, 2)}
-        </pre>
-      )}
+      {summary && <StructuredDataCard title="Trade Journal Summary & Entries" data={summary} />}
     </div>
   );
 }

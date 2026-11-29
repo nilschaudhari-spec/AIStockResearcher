@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PageHeader } from "@/components/layout/page_header";
+import { FundamentalAnalysisPanel } from "@/components/research/fundamental_analysis";
 import { apiRequest } from "@/services/api_client";
 
 export default function FundamentalsPage() {
@@ -65,11 +66,7 @@ export default function FundamentalsPage() {
         <button onClick={analyzeAndSave} className="rounded bg-blue-600 px-4 py-1.5 font-semibold text-white">Compute & Store</button>
       </div>
       {err && <div className="text-xs text-amber-300">{err}</div>}
-      {data && (
-        <pre className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-200 overflow-auto">
-          {JSON.stringify(data, null, 2)}
-        </pre>
-      )}
+      {data && <FundamentalAnalysisPanel data={data} />}
     </div>
   );
 }

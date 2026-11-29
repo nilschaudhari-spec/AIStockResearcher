@@ -55,8 +55,15 @@ export default function StrategiesPage() {
         {strategies.map((s) => (
           <div key={String(s.id)} className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
             <div className="font-semibold text-white">{String(s.name)}</div>
-            <div className="mt-1 text-slate-400">
-              {String(s.category)} · Params: {JSON.stringify(s.parameters)}
+            <div className="mt-1 flex flex-wrap gap-1.5 text-slate-400">
+              <span>{String(s.category)}</span>
+              {typeof s.parameters === "object" && s.parameters !== null
+                ? Object.entries(s.parameters as Record<string, unknown>).map(([k, v]) => (
+                    <span key={k} className="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+                      {k}: {String(v)}
+                    </span>
+                  ))
+                : null}
             </div>
           </div>
         ))}

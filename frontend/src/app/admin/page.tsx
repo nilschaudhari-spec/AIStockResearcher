@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/page_header";
+import { StructuredDataCard } from "@/components/common/structured_data_card";
 import { apiRequest } from "@/services/api_client";
+import { syncNseBseInstruments } from "@/services/market_service";
 
 export default function AdminPage() {
   const [overview, setOverview] = useState<Record<string, unknown> | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
 
   function load() {
     apiRequest<Record<string, unknown>>("/admin/overview").then(setOverview).catch(() => {});
@@ -21,23 +24,44 @@ export default function AdminPage() {
     load();
   }
 
+  async function syncUniverse() {
+    setSyncing(true);
+    try {
+      const res = await syncNseBseInstruments();
+      setMsg(
+        `Synced NSE (${res.nse_fetched.toLocaleString()}) & BSE (${res.bse_fetched.toLocaleString()}): ` +
+          `${res.inserted.toLocaleString()} inserted, ${res.updated.toLocaleString()} updated.`
+      );
+      load();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Sync failed");
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
       <PageHeader
         title="Admin & System Health"
-        subtitle="Audit visibility, safety lock verification, and sample fixture seeding"
+        subtitle="Audit visibility, safety lock verification, universe sync, and sample fixture seeding"
         actions={
-          <button onClick={seedData} className="rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">
-            Seed Sample Historical Data
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={syncUniverse}
+              disabled={syncing}
+              className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+            >
+              {syncing ? "Syncing NSE & BSE..." : "Sync All NSE & BSE Stocks"}
+            </button>
+            <button onClick={seedData} className="rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">
+              Seed Sample Historical Data
+            </button>
+          </div>
         }
       />
-      {msg && <div className="rounded bg-emerald-950 p-2 text-xs text-emerald-200">{msg}</div>}
-      {overview && (
-        <pre className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-200 overflow-auto">
-          {JSON.stringify(overview, null, 2)}
-        </pre>
-      )}
+      {msg && <div className="rounded bg-emerald-950 p-2.5 text-xs text-emerald-200">{msg}</div>}
+      {overview && <StructuredDataCard title="Platform Administration & System Health" data={overview} />}
     </div>
   );
 }

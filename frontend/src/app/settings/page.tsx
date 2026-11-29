@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/page_header";
+import { StructuredDataCard } from "@/components/common/structured_data_card";
 import { apiRequest } from "@/services/api_client";
 
 export default function SettingsPage() {
@@ -13,11 +14,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Platform Settings" subtitle="Safety guardrails, AI provider configuration status, and preferences" />
-      {data && (
-        <pre className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-200 overflow-auto">
-          {JSON.stringify(data, null, 2)}
-        </pre>
-      )}
+      {data && <StructuredDataCard title="Runtime & Provider Configuration" data={data} />}
     </div>
   );
 }

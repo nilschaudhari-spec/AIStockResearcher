@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PageHeader } from "@/components/layout/page_header";
+import { RiskAnalysisPanel } from "@/components/research/risk_analysis";
 import { apiRequest } from "@/services/api_client";
 
 export default function RiskPage() {
@@ -29,11 +30,7 @@ export default function RiskPage() {
         <input type="number" value={target} onChange={(e) => setTarget(Number(e.target.value))} className="w-28 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
         <button onClick={evaluate} className="rounded bg-blue-600 px-4 py-1.5 font-semibold text-white">Evaluate Risk</button>
       </div>
-      {result && (
-        <pre className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-200 overflow-auto">
-          {JSON.stringify(result, null, 2)}
-        </pre>
-      )}
+      {result && <RiskAnalysisPanel data={result} />}
     </div>
   );
 }

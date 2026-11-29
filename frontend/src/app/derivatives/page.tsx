@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PageHeader } from "@/components/layout/page_header";
+import { StructuredDataCard } from "@/components/common/structured_data_card";
 import { apiRequest } from "@/services/api_client";
 
 export default function DerivativesPage() {
@@ -68,11 +69,7 @@ export default function DerivativesPage() {
         <button onClick={analyzeFutures} className="rounded bg-emerald-600 px-3 py-1.5 font-semibold text-white">Futures Basis</button>
         <button onClick={analyzePayoff} className="rounded bg-amber-600 px-3 py-1.5 font-semibold text-white">Payoff Curve</button>
       </div>
-      {output && (
-        <pre className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-200 overflow-auto">
-          {JSON.stringify(output, null, 2)}
-        </pre>
-      )}
+      {output && <StructuredDataCard title="Derivatives Analytics Output" data={output} />}
     </div>
   );
 }

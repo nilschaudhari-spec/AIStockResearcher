@@ -1,15 +1,18 @@
 """Market scanner execution engine."""
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.market_data.historical import load_candles
+from app.models.candle import Candle
+from app.models.instrument import Instrument
 from app.patterns.breakout.base import volume_ratio
 from app.scanner.filters import matches_instrument_filters, matches_metric_filters
 from app.scanner.profiles import DEFAULT_SCAN_PROFILES, ScannerFilterSpec
 from app.scanner.ranking import rank_and_paginate
 from app.scanner.rules import evaluate_triggers_and_evidence
 from app.schemas.scanner import ScannerResultItem, ScannerRunRequest, ScannerRunResponse
-from app.services.instrument_service import search_instruments
+from app.services.instrument_service import ensure_default_instruments
 from app.services.pattern_service import detect_patterns_from_bars
 from app.services.technical_service import analyze_technical_bars
 from app.utils.math_utils import clamp, pct_change
@@ -20,7 +23,21 @@ async def execute_scan(db: AsyncSession, req: ScannerRunRequest) -> ScannerRunRe
     if req.profile_id and req.profile_id in DEFAULT_SCAN_PROFILES:
         spec = DEFAULT_SCAN_PROFILES[req.profile_id].filters
 
-    instruments = await search_instruments(db, limit=200)
+    await ensure_default_instruments(db)
+    # Query only instruments that have stored candles so full 7,000+ NSE/BSE catalog scans stay fast
+    inst_with_candles = select(Candle.instrument_id).distinct()
+    instruments = list(
+        (
+            await db.execute(
+                select(Instrument).where(
+                    Instrument.is_active.is_(True),
+                    Instrument.id.in_(inst_with_candles),
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
     matched: list[ScannerResultItem] = []
 
     for inst in instruments:

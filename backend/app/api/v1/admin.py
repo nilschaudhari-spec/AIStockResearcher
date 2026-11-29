@@ -1,7 +1,7 @@
 """Admin dashboard, audit log, and compliance status endpoints."""
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import require_permission
@@ -9,10 +9,16 @@ from app.core.config import get_settings
 from app.database.session import get_db
 from app.models.agent import AgentWorkflowRun
 from app.models.audit import AuditLog
+from app.models.candle import Candle
 from app.models.instrument import Instrument
 from app.models.research_report import ResearchReportRecord
 from app.models.user import User
-from app.services.market_data_service import get_providers_health, ingest_symbol_candles, generate_sample_ohlcv
+from app.services.market_data_service import (
+    generate_sample_ohlcv,
+    get_providers_health,
+    ingest_symbol_candles,
+    sync_tracked_live_market_data,
+)
 from app.services.instrument_service import ensure_default_instruments
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
@@ -70,7 +76,18 @@ async def seed_sample_market_data(
     _: User = Depends(require_permission("*")),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """Populate deterministic local historical fixtures for offline exploration/testing."""
+    """Sync real market OHLCV & quotes when live public feeds are enabled (or test fixtures in APP_ENV=test)."""
+    settings = get_settings()
+    if settings.live_public_feed_enabled and settings.app_env != "test":
+        await db.execute(delete(Candle).where(Candle.provider == "local_historical_fixture"))
+        await db.commit()
+        res = await sync_tracked_live_market_data(db)
+        return {
+            "mode": "live_market_sync",
+            "seeded_symbols": res["synced_symbols"],
+            "candles_inserted": res["candles_inserted"],
+        }
+
     await ensure_default_instruments(db)
     targets = [
         ("NSE:RELIANCE", 2520.0),
@@ -85,4 +102,8 @@ async def seed_sample_market_data(
         bars = generate_sample_ohlcv(sym, days=90, start_price=px)
         inserted, _ = await ingest_symbol_candles(db, sym, "1D", bars)
         total_inserted += inserted
-    return {"seeded_symbols": len(targets), "candles_inserted": total_inserted}
+    return {
+        "mode": "test_fixture",
+        "seeded_symbols": len(targets),
+        "candles_inserted": total_inserted,
+    }

@@ -20,6 +20,8 @@ from app.services.market_data_service import (
     fetch_symbol_quote,
     get_providers_health,
     ingest_symbol_candles,
+    refresh_symbol_candles_from_live,
+    sync_tracked_live_market_data,
 )
 from app.services.scanner_service import run_market_scan
 
@@ -77,6 +79,33 @@ async def get_quote_endpoint(
     if quote is None:
         raise NotFoundError(f"No quote or stored candles available for '{symbol}'")
     return quote
+
+
+@router.post("/refresh-tracked")
+async def refresh_tracked_market_data(
+    _: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Trigger immediate live price & historical OHLCV sync for tracked symbols."""
+    return await sync_tracked_live_market_data(db)
+
+
+@router.post("/refresh/{symbol}")
+async def refresh_symbol_market_data(
+    symbol: str,
+    timeframe: str = Query(default="1D"),
+    _: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Force immediate live OHLCV & quote refresh for one canonical symbol."""
+    inserted = await refresh_symbol_candles_from_live(db, symbol, timeframe=timeframe, force=True)
+    quote = await fetch_symbol_quote(db, symbol, force_refresh=True)
+    return {
+        "canonical_symbol": symbol,
+        "timeframe": timeframe,
+        "inserted": inserted,
+        "quote": quote.model_dump(mode="json") if quote else None,
+    }
 
 
 @router.get("/regime")

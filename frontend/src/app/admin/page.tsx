@@ -17,10 +17,11 @@ export default function AdminPage() {
   useEffect(load, []);
 
   async function seedData() {
-    const res = await apiRequest<{ seeded_symbols: number; candles_inserted: number }>("/admin/seed-sample-market-data", {
-      method: "POST",
-    });
-    setMsg(`Seeded ${res.seeded_symbols} symbols (${res.candles_inserted} candles inserted).`);
+    const res = await apiRequest<{ mode?: string; seeded_symbols: number; candles_inserted: number }>(
+      "/admin/seed-sample-market-data",
+      { method: "POST" }
+    );
+    setMsg(`Synced live market prices for ${res.seeded_symbols} symbols (${res.candles_inserted} candles updated).`);
     load();
   }
 
@@ -55,7 +56,7 @@ export default function AdminPage() {
               {syncing ? "Syncing NSE & BSE..." : "Sync All NSE & BSE Stocks"}
             </button>
             <button onClick={seedData} className="rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">
-              Seed Sample Historical Data
+              Sync Live Market Prices
             </button>
           </div>
         }

@@ -1,10 +1,11 @@
-"""Provider registry managing licensed data and broker read-only adapters."""
+"""Provider registry managing licensed, public live, and broker read-only adapters."""
 
 from app.core.config import get_settings
 from app.market_data.base import MarketDataProvider, ProviderHealth
 from app.market_data.providers import (
     BrokerProviderAdapter,
     LicensedIndianMarketProvider,
+    YahooFinanceProvider,
 )
 
 
@@ -14,6 +15,7 @@ class ProviderRegistry:
     def __init__(self) -> None:
         settings = get_settings()
         self._providers: dict[str, MarketDataProvider] = {
+            "yahoo_finance": YahooFinanceProvider(),
             "licensed_indian_market": LicensedIndianMarketProvider(),
             "zerodha": BrokerProviderAdapter(
                 "zerodha", settings.zerodha_api_key, settings.zerodha_api_secret

@@ -8,6 +8,7 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
 os.environ["APP_ENV"] = "test"
+os.environ["LIVE_PUBLIC_FEED_ENABLED"] = "false"
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///./test_suite.db"
 os.environ["SYNC_DATABASE_URL"] = "sqlite:///./test_suite.db"
 os.environ["LIVE_TRADING_ENABLED"] = "false"

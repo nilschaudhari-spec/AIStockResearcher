@@ -57,7 +57,9 @@ class Settings(BaseSettings):
     ollama_model: str = "llama3.1"
 
     # Market Data Providers
-    market_data_default_provider: str = "licensed_indian_market"
+    market_data_default_provider: str = "yahoo_finance"
+    live_public_feed_enabled: bool = True
+    live_quote_refresh_seconds: int = 30
     nse_data_api_key: str = ""
     nse_data_api_secret: str = ""
     bse_data_api_key: str = ""

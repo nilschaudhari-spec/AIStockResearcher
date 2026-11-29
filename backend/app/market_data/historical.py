@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.market_data.base import CandleBar
@@ -24,39 +24,69 @@ async def ingest_candles(
     if not report.valid:
         return 0, report
 
-    existing_ts_rows = await db.execute(
-        select(Candle.timestamp).where(
-            Candle.instrument_id == instrument.id,
-            Candle.timeframe == timeframe,
+    has_real_feed = any(b.provider != "local_historical_fixture" for b in normalized)
+    if has_real_feed:
+        await db.execute(
+            delete(Candle).where(
+                Candle.instrument_id == instrument.id,
+                Candle.timeframe == timeframe,
+                Candle.provider == "local_historical_fixture",
+            )
         )
-    )
-    existing_ts = {
-        ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
-        for ts in existing_ts_rows.scalars().all()
+
+    existing_rows = (
+        await db.execute(
+            select(Candle).where(
+                Candle.instrument_id == instrument.id,
+                Candle.timeframe == timeframe,
+            )
+        )
+    ).scalars().all()
+    existing_by_ts: dict[datetime, Candle] = {
+        (row.timestamp if row.timestamp.tzinfo else row.timestamp.replace(tzinfo=timezone.utc)): row
+        for row in existing_rows
     }
 
     inserted = 0
+    updated = 0
     for bar in normalized:
-        if bar.timestamp in existing_ts:
+        existing_row = existing_by_ts.get(bar.timestamp)
+        if existing_row is not None:
+            if (
+                existing_row.open != bar.open
+                or existing_row.high != bar.high
+                or existing_row.low != bar.low
+                or existing_row.close != bar.close
+                or existing_row.volume != bar.volume
+                or existing_row.provider != bar.provider
+            ):
+                existing_row.open = bar.open
+                existing_row.high = bar.high
+                existing_row.low = bar.low
+                existing_row.close = bar.close
+                existing_row.volume = bar.volume
+                existing_row.open_interest = bar.open_interest
+                existing_row.provider = bar.provider
+                updated += 1
             continue
-        db.add(
-            Candle(
-                instrument_id=instrument.id,
-                timeframe=timeframe,
-                timestamp=bar.timestamp,
-                open=bar.open,
-                high=bar.high,
-                low=bar.low,
-                close=bar.close,
-                volume=bar.volume,
-                open_interest=bar.open_interest,
-                provider=bar.provider,
-            )
+
+        row = Candle(
+            instrument_id=instrument.id,
+            timeframe=timeframe,
+            timestamp=bar.timestamp,
+            open=bar.open,
+            high=bar.high,
+            low=bar.low,
+            close=bar.close,
+            volume=bar.volume,
+            open_interest=bar.open_interest,
+            provider=bar.provider,
         )
-        existing_ts.add(bar.timestamp)
+        db.add(row)
+        existing_by_ts[bar.timestamp] = row
         inserted += 1
 
-    if inserted:
+    if inserted or updated:
         await db.commit()
     return inserted, report
 

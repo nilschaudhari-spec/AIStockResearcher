@@ -5,6 +5,7 @@ import { AgentStatusGrid } from "@/components/agents/agent_status";
 import { BacktestResultsPanel } from "@/components/backtesting/backtest_results";
 import { CandlestickChart } from "@/components/charts/candlestick_chart";
 import { DataStatusBadge } from "@/components/common/data_status";
+import { StructuredDataCard } from "@/components/common/structured_data_card";
 import { ResearchReportView } from "@/components/research/research_report";
 import { ResearchScoreCard } from "@/components/research/research_score";
 import { ScannerTable } from "@/components/scanner/scanner_table";
@@ -176,5 +177,27 @@ describe("Frontend core components & formatters", () => {
     expect(screen.getByText("Feed Unavailable")).toBeInTheDocument();
     expect(screen.getByText(/430 shares/)).toBeInTheDocument();
     expect(screen.getByText(/₹3,988.96/)).toBeInTheDocument();
+  });
+
+  it("renders StructuredDataCard recursively with nested panels and tables without <pre>", () => {
+    const { container } = render(
+      <StructuredDataCard
+        title="Platform Summary"
+        data={{
+          virtual_cash: 1000000,
+          live_trading_enabled: false,
+          safety_locks: {
+            paper_isolated: true,
+            max_risk_pct: 1.5,
+          },
+          positions: [{ symbol: "NSE:RELIANCE", qty: 10, avg_price: 2500 }],
+        }}
+      />
+    );
+    expect(container.querySelectorAll("pre").length).toBe(0);
+    expect(screen.getByText("Platform Summary")).toBeInTheDocument();
+    expect(screen.getByText("₹10,00,000")).toBeInTheDocument();
+    expect(screen.getByText("1.5%")).toBeInTheDocument();
+    expect(screen.getByText("NSE:RELIANCE")).toBeInTheDocument();
   });
 });

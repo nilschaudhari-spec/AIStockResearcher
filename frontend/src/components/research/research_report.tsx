@@ -10,6 +10,16 @@ export function ResearchReportView({ report }: { report: Record<string, unknown>
   const derivatives = (report["17_derivatives"] as Record<string, unknown>) || {};
   const oiSummary = (derivatives.oi_summary as Record<string, unknown>) || {};
   const backtest = (report["18_historical_analysis"] as Record<string, unknown>) || {};
+  const entryScenarios = Array.isArray(report["24_potential_entry_scenarios"])
+    ? (report["24_potential_entry_scenarios"] as unknown[])
+    : [];
+  const stopScenarios = Array.isArray(report["25_stop_loss_scenarios"])
+    ? (report["25_stop_loss_scenarios"] as unknown[])
+    : [];
+  const targetScenarios = Array.isArray(report["26_target_scenarios"])
+    ? (report["26_target_scenarios"] as unknown[])
+    : [];
+  const scoreBreakdown = (report["scoring_breakdown"] as Record<string, unknown>) || {};
   const sources = Array.isArray(report["34_sources"]) ? (report["34_sources"] as string[]) : [];
   const contradictions = Array.isArray(report["30_contradictory_evidence"])
     ? (report["30_contradictory_evidence"] as string[])
@@ -153,6 +163,58 @@ export function ResearchReportView({ report }: { report: Record<string, unknown>
               ) : (
                 <p className="text-slate-400">{String(backtest.status ?? "Backtest summary unavailable")}</p>
               )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {(entryScenarios.length > 0 || stopScenarios.length > 0 || targetScenarios.length > 0 || Object.keys(scoreBreakdown).length > 0) && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {(entryScenarios.length > 0 || stopScenarios.length > 0 || targetScenarios.length > 0) && (
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+              <h3 className="mb-2 text-sm font-semibold text-white">Actionable Price Scenarios</h3>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-2.5">
+                  <div className="text-[11px] font-medium text-indigo-300">Entry Zones</div>
+                  <ul className="mt-1 space-y-0.5 text-slate-200">
+                    {entryScenarios.slice(0, 3).map((s, i) => (
+                      <li key={i}>{typeof s === "object" && s !== null ? Object.values(s).join(" · ") : String(s)}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-lg border border-rose-900/40 bg-rose-950/20 p-2.5">
+                  <div className="text-[11px] font-medium text-rose-300">Stop Loss Zones</div>
+                  <ul className="mt-1 space-y-0.5 text-rose-200">
+                    {stopScenarios.slice(0, 3).map((s, i) => (
+                      <li key={i}>{typeof s === "object" && s !== null ? Object.values(s).join(" · ") : String(s)}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-lg border border-emerald-900/40 bg-emerald-950/20 p-2.5">
+                  <div className="text-[11px] font-medium text-emerald-300">Target Zones</div>
+                  <ul className="mt-1 space-y-0.5 text-emerald-200">
+                    {targetScenarios.slice(0, 3).map((s, i) => (
+                      <li key={i}>{typeof s === "object" && s !== null ? Object.values(s).join(" · ") : String(s)}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {Object.keys(scoreBreakdown).length > 0 && (
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+              <h3 className="mb-2 text-sm font-semibold text-white">Research Score Breakdown</h3>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {Object.entries(scoreBreakdown).map(([k, v]) => (
+                  <div key={k} className="rounded-lg border border-slate-800 bg-slate-950/50 p-2">
+                    <div className="text-[11px] capitalize text-slate-400">{k.replace(/_/g, " ")}</div>
+                    <div className="mt-0.5 font-mono font-semibold text-white">
+                      {typeof v === "number" ? v.toFixed(2) : String(v)}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

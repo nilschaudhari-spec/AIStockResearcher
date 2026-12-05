@@ -1,10 +1,11 @@
 """Typed application configuration using Pydantic Settings."""
 
 from functools import lru_cache
-from typing import Literal
+import json
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -88,9 +89,39 @@ class Settings(BaseSettings):
     telegram_chat_id: str = ""
     fcm_server_key: str = ""
 
-    cors_origins: list[str] = Field(
+    cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, v: object) -> list[str]:
+        """Accept JSON arrays, comma-separated strings, or single origin URLs."""
+        defaults = ["http://localhost:3000", "http://127.0.0.1:3000"]
+        if v is None:
+            return defaults
+        if isinstance(v, list):
+            items = [str(item).strip().rstrip("/") for item in v if str(item).strip()]
+            return items or defaults
+        if isinstance(v, str):
+            raw = v.strip()
+            if not raw:
+                return defaults
+            if raw.startswith("["):
+                try:
+                    parsed = json.loads(raw)
+                    if isinstance(parsed, list):
+                        items = [str(x).strip().rstrip("/") for x in parsed if str(x).strip()]
+                        return items or defaults
+                except json.JSONDecodeError:
+                    raw = raw.strip("[]")
+            items = [
+                part.strip().strip("\"'").rstrip("/")
+                for part in raw.split(",")
+                if part.strip().strip("\"'")
+            ]
+            return items or defaults
+        return defaults
 
     @field_validator("live_trading_enabled")
     @classmethod

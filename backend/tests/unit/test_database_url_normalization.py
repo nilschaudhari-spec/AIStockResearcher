@@ -1,5 +1,6 @@
-"""Unit tests for Postgres/SQLite async URL normalization (Neon/Render sslmode handling)."""
+"""Unit tests for Postgres/SQLite async URL normalization and CORS_ORIGINS env parsing."""
 
+from app.core.config import Settings
 from app.database.session import prepare_async_database_url
 
 
@@ -22,3 +23,14 @@ def test_prepare_async_database_url_neon_and_render() -> None:
     sqlite_url, sqlite_args = prepare_async_database_url("sqlite+aiosqlite:///./stock_researcher.db")
     assert sqlite_url == "sqlite+aiosqlite:///./stock_researcher.db"
     assert sqlite_args == {"check_same_thread": False}
+
+
+def test_cors_origins_env_parsing(monkeypatch) -> None:
+    monkeypatch.setenv("CORS_ORIGINS", "https://my-app.vercel.app/")
+    assert Settings().cors_origins == ["https://my-app.vercel.app"]
+
+    monkeypatch.setenv("CORS_ORIGINS", "https://a.vercel.app, http://localhost:3000")
+    assert Settings().cors_origins == ["https://a.vercel.app", "http://localhost:3000"]
+
+    monkeypatch.setenv("CORS_ORIGINS", '["https://b.vercel.app/"]')
+    assert Settings().cors_origins == ["https://b.vercel.app"]

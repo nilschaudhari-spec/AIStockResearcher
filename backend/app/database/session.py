@@ -1,6 +1,8 @@
 """Async SQLAlchemy engine, session factory, and FastAPI dependency."""
 
 from collections.abc import AsyncGenerator
+from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -16,16 +18,42 @@ _engine: AsyncEngine | None = None
 _session_factory: async_sessionmaker[AsyncSession] | None = None
 
 
+def prepare_async_database_url(raw_url: str) -> tuple[str, dict[str, Any]]:
+    """Normalize Postgres/SQLite URLs and extract asyncpg-compatible connect_args."""
+    url = raw_url.strip()
+    if url.startswith("sqlite"):
+        return url, {"check_same_thread": False}
+
+    if url.startswith("postgres://"):
+        url = "postgresql+asyncpg://" + url[len("postgres://") :]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+asyncpg://" + url[len("postgresql://") :]
+    elif url.startswith("postgresql+psycopg://"):
+        url = "postgresql+asyncpg://" + url[len("postgresql+psycopg://") :]
+
+    parsed = urlsplit(url)
+    params = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    sslmode = params.pop("sslmode", None)
+    ssl_param = params.pop("ssl", None)
+    params.pop("channel_binding", None)
+
+    connect_args: dict[str, Any] = {}
+    if sslmode in ("require", "verify-ca", "verify-full") or ssl_param in ("require", "true", "1"):
+        connect_args["ssl"] = "require"
+
+    clean_query = urlencode(params)
+    clean_url = urlunsplit((parsed.scheme, parsed.netloc, parsed.path, clean_query, parsed.fragment))
+    return clean_url, connect_args
+
+
 def get_engine() -> AsyncEngine:
     """Return or initialize the async SQLAlchemy engine."""
     global _engine
     if _engine is None:
         settings = get_settings()
-        connect_args = {}
-        if settings.database_url.startswith("sqlite"):
-            connect_args = {"check_same_thread": False}
+        db_url, connect_args = prepare_async_database_url(settings.database_url)
         _engine = create_async_engine(
-            settings.database_url,
+            db_url,
             echo=False,
             future=True,
             connect_args=connect_args,

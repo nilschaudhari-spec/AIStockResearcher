@@ -40,6 +40,19 @@ function parseApiError(errText: string, status: number): string {
   return errText || `Request failed with ${status}`;
 }
 
+async function safeFetch(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    if (err instanceof TypeError) {
+      throw new Error(
+        `Unable to reach the backend API (${API_BASE}). The server may be waking up, experiencing a temporary error, or blocking this request. Please retry in a few seconds.`
+      );
+    }
+    throw err;
+  }
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {}
@@ -53,7 +66,7 @@ export async function apiRequest<T>(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  let res = await fetch(`${API_BASE}${path}`, {
+  let res = await safeFetch(`${API_BASE}${path}`, {
     ...options,
     headers,
   });
@@ -62,7 +75,7 @@ export async function apiRequest<T>(
     const refreshed = await tryRefreshToken();
     if (refreshed) {
       headers["Authorization"] = `Bearer ${refreshed}`;
-      res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      res = await safeFetch(`${API_BASE}${path}`, { ...options, headers });
     }
   }
 

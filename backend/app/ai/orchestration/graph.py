@@ -2,11 +2,12 @@
 
 import asyncio
 from datetime import datetime, timezone
+import json
+import math
 import time
 from typing import Any, TypedDict
 import uuid
 
-from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -58,7 +59,21 @@ class GraphRuntimeState(TypedDict, total=False):
     status: str
 
 
-_langgraph_checkpointer = MemorySaver()
+def _sanitize_json(value: Any) -> Any:
+    """Recursively ensure values are strictly JSON-safe for PostgreSQL JSON columns."""
+    if isinstance(value, float):
+        return 0.0 if (math.isnan(value) or math.isinf(value)) else value
+    if isinstance(value, dict):
+        return {str(k): _sanitize_json(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_sanitize_json(v) for v in value]
+    if isinstance(value, tuple):
+        return [_sanitize_json(v) for v in value]
+    if isinstance(value, (str, int, bool)) or value is None:
+        return value
+    if isinstance(value, datetime):
+        return value.isoformat()
+    return json.loads(json.dumps(value, default=str))
 
 
 def _build_compiled_graph(db: AsyncSession):
@@ -195,7 +210,7 @@ def _build_compiled_graph(db: AsyncSession):
     builder.add_edge("risk_and_backtest", "supervisor_and_report")
     builder.add_edge("supervisor_and_report", END)
 
-    return builder.compile(checkpointer=_langgraph_checkpointer)
+    return builder.compile()
 
 
 async def run_research_graph(
@@ -233,7 +248,7 @@ async def run_research_graph(
 
     elapsed_ms = round((time.perf_counter() - t_start) * 1000, 2)
     outputs: dict[str, AgentOutput] = final_state["outputs"]
-    report: dict[str, Any] = final_state["report"]
+    report: dict[str, Any] = _sanitize_json(final_state["report"])
     status = final_state["status"]
     canon = final_state["canon"]
 
@@ -246,14 +261,16 @@ async def run_research_graph(
         research_type=final_state["research_type"],
         status=status,
         execution_ms=elapsed_ms,
-        state_snapshot={
-            "status": status,
-            "research_score": report["31_research_score"],
-            "risk_score": report["32_risk_score"],
-            "pending_report": report if status == "awaiting_human_approval" else None,
-            "exchange": final_state["instrument"].get("exchange", "NSE"),
-            "timeframe": timeframe,
-        },
+        state_snapshot=_sanitize_json(
+            {
+                "status": status,
+                "research_score": report["31_research_score"],
+                "risk_score": report["32_risk_score"],
+                "pending_report": report if status == "awaiting_human_approval" else None,
+                "exchange": final_state["instrument"].get("exchange", "NSE"),
+                "timeframe": timeframe,
+            }
+        ),
         agent_outputs=outputs,
     )
 

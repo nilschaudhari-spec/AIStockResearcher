@@ -1,13 +1,19 @@
-"""News intelligence service for ingestion, deduplication, and symbol/sector querying."""
+"""News intelligence service for ingestion, live RSS sync, deduplication, and querying."""
+
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.models.news import NewsArticle
 from app.news_intelligence.impact import build_plain_english_impact, detect_contradictory_news
 from app.news_intelligence.ingestion import NewsProviderAdapter, process_raw_news
 from app.news_intelligence.normalization import RawNewsItem
+from app.news_intelligence.rss_fetcher import fetch_live_indian_market_rss
 from app.schemas.news import NewsArticleOut, NewsImpactDetails
+
+_LAST_AUTO_SYNC_AT: datetime | None = None
 
 
 async def ingest_news_items(db: AsyncSession, items: list[RawNewsItem]) -> dict:
@@ -27,12 +33,38 @@ async def ingest_news_items(db: AsyncSession, items: list[RawNewsItem]) -> dict:
     return {"inserted": inserted, "deduplicated": deduplicated, "provider_status": NewsProviderAdapter().status()}
 
 
+async def sync_live_rss_news(db: AsyncSession, max_per_feed: int = 12) -> dict:
+    """Fetch real headlines from public Indian financial RSS feeds and ingest them."""
+    global _LAST_AUTO_SYNC_AT
+    items, feeds_ok = await fetch_live_indian_market_rss(max_per_feed=max_per_feed)
+    result = await ingest_news_items(db, items) if items else {
+        "inserted": 0,
+        "deduplicated": 0,
+        "provider_status": NewsProviderAdapter().status(),
+    }
+    _LAST_AUTO_SYNC_AT = datetime.now(timezone.utc)
+    result["fetched"] = len(items)
+    result["feeds_ok"] = feeds_ok
+    return result
+
+
 async def query_news(
     db: AsyncSession,
     symbol: str | None = None,
     sector: str | None = None,
     limit: int = 50,
 ) -> dict:
+    # Auto-sync live Indian market RSS if DB is sparse or hasn't synced recently (non-test only)
+    settings = get_settings()
+    if settings.app_env != "test":
+        now = datetime.now(timezone.utc)
+        stale = _LAST_AUTO_SYNC_AT is None or (now - _LAST_AUTO_SYNC_AT) > timedelta(minutes=20)
+        if stale:
+            try:
+                await sync_live_rss_news(db, max_per_feed=10)
+            except Exception:
+                pass
+
     rows = (
         await db.execute(select(NewsArticle).order_by(NewsArticle.published_at.desc()).limit(limit * 3))
     ).scalars().all()

@@ -7,7 +7,7 @@ from app.api.deps import get_current_user, require_permission
 from app.database.session import get_db
 from app.models.user import User
 from app.schemas.news import NewsArticleOut, NewsIngestRequest
-from app.services.news_service import ingest_news_items, query_news
+from app.services.news_service import ingest_news_items, query_news, sync_live_rss_news
 
 router = APIRouter(prefix="/news", tags=["News Intelligence"])
 
@@ -19,6 +19,16 @@ async def ingest_news(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     return await ingest_news_items(db, payload.items)
+
+
+@router.post("/sync-live")
+async def sync_live_news(
+    max_per_feed: int = Query(default=12, ge=1, le=30),
+    _: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Fetch live Indian stock market headlines from public RSS feeds and score impact."""
+    return await sync_live_rss_news(db, max_per_feed=max_per_feed)
 
 
 @router.get("")

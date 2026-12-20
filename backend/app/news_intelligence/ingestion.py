@@ -11,19 +11,33 @@ from app.news_intelligence.sentiment import analyze_sentiment
 
 
 class NewsProviderAdapter:
-    """Adapter checking configured external news provider credentials."""
+    """Adapter reporting configured News API key status plus public Indian RSS feeds."""
 
     def __init__(self) -> None:
-        self.api_key = get_settings().news_api_key.strip()
+        settings = get_settings()
+        self.api_key = settings.news_api_key.strip()
+        self.rss_enabled = settings.app_env != "test"
 
     def is_configured(self) -> bool:
         return bool(self.api_key)
 
     def status(self) -> dict:
+        has_key = self.is_configured()
+        if has_key:
+            provider = "configured_news_api+indian_rss" if self.rss_enabled else "configured_news_api"
+            status_str = "ready"
+        elif self.rss_enabled:
+            provider = "public_indian_market_rss"
+            status_str = "ready"
+        else:
+            provider = "configured_news_api"
+            status_str = "unconfigured"
         return {
-            "provider": "configured_news_api",
-            "configured": self.is_configured(),
-            "status": "ready" if self.is_configured() else "unconfigured",
+            "provider": provider,
+            "configured": has_key or self.rss_enabled,
+            "news_api_key_configured": has_key,
+            "rss_feeds_active": self.rss_enabled,
+            "status": status_str,
         }
 
 

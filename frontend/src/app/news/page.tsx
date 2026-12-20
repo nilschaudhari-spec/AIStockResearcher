@@ -65,21 +65,60 @@ export default function NewsPage() {
   const [title, setTitle] = useState("");
   const [source, setSource] = useState("Economic Times");
   const [summary, setSummary] = useState("");
-  const [providerConfigured, setProviderConfigured] = useState<boolean | null>(null);
+  const [providerStatus, setProviderStatus] = useState<{
+    configured?: boolean;
+    provider?: string;
+    news_api_key_configured?: boolean;
+    rss_feeds_active?: boolean;
+  } | null>(null);
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [syncingLive, setSyncingLive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   function load() {
     const q = symbol ? `?symbol=${encodeURIComponent(symbol)}` : "";
-    apiRequest<{ articles: NewsArticleItem[]; provider_status?: { configured?: boolean } }>(`/news${q}`)
+    apiRequest<{
+      articles: NewsArticleItem[];
+      provider_status?: {
+        configured?: boolean;
+        provider?: string;
+        news_api_key_configured?: boolean;
+        rss_feeds_active?: boolean;
+      };
+    }>(`/news${q}`)
       .then((res) => {
         setArticles(res.articles || []);
-        setProviderConfigured(Boolean(res.provider_status?.configured));
+        setProviderStatus(res.provider_status || null);
         setError(null);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load news"));
   }
   useEffect(load, [symbol]);
+
+  async function syncLiveNews() {
+    setSyncingLive(true);
+    setError(null);
+    setSyncMessage(null);
+    try {
+      const res = await apiRequest<{
+        inserted: number;
+        deduplicated: number;
+        fetched: number;
+        feeds_ok?: string[];
+      }>("/news/sync-live", { method: "POST" });
+      setSyncMessage(
+        `Synced ${res.fetched} live headlines (${res.inserted} new, ${res.deduplicated} already saved) from ${
+          res.feeds_ok?.join(", ") || "Indian Market RSS"
+        }.`
+      );
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to sync live market news");
+    } finally {
+      setSyncingLive(false);
+    }
+  }
 
   async function ingest(e: React.FormEvent) {
     e.preventDefault();
@@ -105,7 +144,16 @@ export default function NewsPage() {
     <div className="space-y-4">
       <PageHeader
         title="News Intelligence & Plain-English Stock Impact"
-        subtitle="Understand in simple everyday language how each headline can affect specific NSE, BSE & MCX stocks"
+        subtitle="Live Indian market news & plain-English breakdown of how headlines affect NSE, BSE & MCX stocks"
+        actions={
+          <button
+            onClick={syncLiveNews}
+            disabled={syncingLive}
+            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+          >
+            {syncingLive ? "Fetching Live News..." : "Fetch Live Market News"}
+          </button>
+        }
       />
 
       <PlainEnglishGuide
@@ -119,10 +167,25 @@ export default function NewsPage() {
         ]}
       />
 
-      {providerConfigured === false && (
+      {providerStatus?.rss_feeds_active ? (
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/25 px-4 py-2.5 text-xs text-emerald-200">
+          Live Indian Market RSS Feeds Active (Economic Times, Livemint, Business Standard & Google News India — no API key required).
+          {!providerStatus.news_api_key_configured && (
+            <span className="ml-1 text-emerald-100/75">
+              Optional: set <code className="rounded bg-slate-900 px-1">NEWS_API_KEY</code> on Render for additional licensed news APIs.
+            </span>
+          )}
+        </div>
+      ) : providerStatus && !providerStatus.configured ? (
         <div className="rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-2.5 text-xs text-amber-200">
-          External live News API key is currently unconfigured. You can paste any headline below to get an instant
-          entity-mapped, plain-English impact breakdown on the affected stocks.
+          Live RSS news sync requires the latest backend deployment on Render (or set{" "}
+          <code className="rounded bg-slate-900 px-1">NEWS_API_KEY</code> in Render environment variables). You can also paste any headline below for an instant plain-English impact breakdown.
+        </div>
+      ) : null}
+
+      {syncMessage && (
+        <div className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-4 py-2.5 text-xs text-sky-200">
+          {syncMessage}
         </div>
       )}
 

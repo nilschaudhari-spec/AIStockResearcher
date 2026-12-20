@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PlainEnglishGuide } from "@/components/common/plain_english_guide";
 import { PageHeader } from "@/components/layout/page_header";
 import { ResearchReportView } from "@/components/research/research_report";
 import { fetchResearchReportDetail, fetchResearchReports } from "@/services/research_service";
@@ -17,6 +18,14 @@ export default function ResearchReportsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Saved Research Reports" subtitle="Reproducible 34-section AI research reports" />
+      <PlainEnglishGuide
+        title="What are Research Reports?"
+        analogy="Each saved report is like a full doctor's checkup file for one stock—dated and saved so you can look back later and see why a stock looked strong, weak, or risky on that day."
+        points={[
+          { label: "Reproducible", meaning: "Every score, price level, and data source is stored with its timestamp." },
+          { label: "Balanced View", meaning: "Shows reasons FOR the stock, reasons AGAINST it, and missing information honestly." },
+        ]}
+      />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {reports.map((r) => (
           <button

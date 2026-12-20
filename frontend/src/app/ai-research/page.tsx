@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AgentLogsPanel } from "@/components/agents/agent_logs";
 import { AgentWorkflowDiagram } from "@/components/agents/agent_workflow";
 import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
+import { PlainEnglishGuide } from "@/components/common/plain_english_guide";
 import { PageHeader } from "@/components/layout/page_header";
 import { ResearchReportView } from "@/components/research/research_report";
 import { apiRequest } from "@/services/api_client";
@@ -60,23 +61,39 @@ export default function AIResearchPage() {
     <div className="space-y-6">
       <PageHeader
         title="Agentic AI Stock Research"
-        subtitle="LangGraph Supervisor + parallel specialists with optional human approval checkpoint"
+        subtitle="LangGraph Supervisor + parallel specialists with strict multi-factor quality gate"
+      />
+      <PlainEnglishGuide
+        title="What is Research?"
+        analogy="Before buying a house, you ask a lawyer (documents), an engineer (walls), and a local broker (fair price). Here, our AI team plays all those roles together—checking price charts, company health, news, safety limits, and past results—then gives you one clear summary."
+        points={[
+          { label: "Research Score (0–100)", meaning: "A combined report card from all checks. Higher means more signals agree—not a promise of profit." },
+          { label: "Bullish / Bearish / Neutral", meaning: "The best case, worst case, and wait-and-watch case so you see both sides clearly." },
+          { label: "Quality Gate", meaning: "A strict checklist that filters out weak or noisy ideas when signals disagree." },
+          { label: "Human Approval Gate", meaning: "Lets you pause and review before the report is permanently saved." },
+        ]}
       />
       <AgentWorkflowDiagram />
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
-        <InstrumentAutocomplete
-          value={symbol}
-          onChange={setSymbol}
-          className="w-52"
-          inputClassName="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-indigo-500 focus:outline-none"
-          placeholder="Search symbol..."
-        />
-        <input
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          className="flex-1 min-w-[220px] rounded border border-slate-700 bg-slate-950 px-3 py-2 text-white"
-        />
-        <label className="flex items-center gap-1.5 text-slate-300">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+        <div className="space-y-1">
+          <label className="block text-slate-400">Instrument Symbol</label>
+          <InstrumentAutocomplete
+            value={symbol}
+            onChange={setSymbol}
+            className="w-52"
+            inputClassName="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-indigo-500 focus:outline-none"
+            placeholder="Search symbol..."
+          />
+        </div>
+        <label className="flex-1 min-w-[240px] space-y-1">
+          <span className="block text-slate-400">Research Question / Prompt</span>
+          <input
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="flex items-center gap-1.5 pb-2 text-slate-300">
           <input type="checkbox" checked={requireApproval} onChange={(e) => setRequireApproval(e.target.checked)} />
           Human Approval Gate
         </label>

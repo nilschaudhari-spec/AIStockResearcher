@@ -80,13 +80,16 @@ export default function StockPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 text-xs">
-        <InstrumentAutocomplete
-          value={symbol}
-          onChange={setSymbol}
-          className="w-56"
-          placeholder="Search NSE/BSE/MCX symbol..."
-        />
+      <div className="flex flex-wrap items-end gap-2 text-xs">
+        <div className="space-y-1">
+          <label className="block text-slate-400">Instrument Symbol</label>
+          <InstrumentAutocomplete
+            value={symbol}
+            onChange={setSymbol}
+            className="w-56"
+            placeholder="Search NSE/BSE/MCX symbol..."
+          />
+        </div>
         <button
           disabled={refreshing}
           onClick={refreshLive}

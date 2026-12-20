@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BacktestResultsPanel } from "@/components/backtesting/backtest_results";
 import { PerformanceChart } from "@/components/backtesting/performance_chart";
 import { StrategyForm } from "@/components/backtesting/strategy_form";
@@ -29,6 +29,15 @@ export default function BacktestingPage() {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<BacktestResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get("fast_ema")) setFastEma(Number(qs.get("fast_ema")));
+    if (qs.get("slow_ema")) setSlowEma(Number(qs.get("slow_ema")));
+    if (qs.get("stop_loss_pct")) setStopLossPct(Number(qs.get("stop_loss_pct")));
+    if (qs.get("target_pct")) setTargetPct(Number(qs.get("target_pct")));
+  }, []);
 
   function addCorporateAction() {
     if (!exDate) return;

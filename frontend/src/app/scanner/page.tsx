@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PaginationControls } from "@/components/common/pagination";
+import { PlainEnglishGuide } from "@/components/common/plain_english_guide";
 import { PageHeader } from "@/components/layout/page_header";
 import { ScannerFilters } from "@/components/scanner/scanner_filters";
 import { ScannerProfileSelector } from "@/components/scanner/scanner_profile";
@@ -48,6 +49,14 @@ export default function ScannerPage() {
       <PageHeader
         title="Market Scanner"
         subtitle="Multi-factor technical, pattern, volume & regime filtering across NSE, BSE, and MCX"
+      />
+      <PlainEnglishGuide
+        title="What is a Market Scanner?"
+        analogy="There are 7,700+ stocks on NSE and BSE—nobody can check them one by one by hand. Think of a Scanner like a smart kitchen sieve or online shopping filter: you set your rules (e.g. 'rising price + high buyer interest'), and in 1 second it hands you a short list worth studying."
+        points={[
+          { label: "Filter Rules", meaning: "Exchange (NSE/BSE/MCX), time window (1D/1H), and price trend (Rising/Falling)." },
+          { label: "Profiles", meaning: "Ready-made filter presets for fast intraday, swing, or long-term searches." },
+        ]}
       />
       <ScannerProfileSelector
         profiles={profiles}

@@ -1,5 +1,7 @@
 "use client";
 
+import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
+
 export function ScannerFilters({
   exchange,
   timeframe,
@@ -56,13 +58,15 @@ export function ScannerFilters({
           <option value="neutral">Neutral</option>
         </select>
       </div>
-      <div className="flex-1 min-w-[160px]">
+      <div className="flex-1 min-w-[180px]">
         <label className="mb-1 block text-slate-400">Search Symbol / Name</label>
-        <input
+        <InstrumentAutocomplete
           value={query}
-          onChange={(e) => onChange("query", e.target.value)}
+          exchange={exchange || undefined}
+          onChange={(val) => onChange("query", val)}
+          onSelect={(inst) => onChange("query", inst.symbol)}
           placeholder="RELIANCE, TCS, GOLD..."
-          className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+          className="w-full"
         />
       </div>
       <button

@@ -146,19 +146,22 @@ export default function MarketPage() {
             </button>
           ))}
         </div>
-        <InstrumentAutocomplete
-          value={query}
-          exchange={exchange || undefined}
-          onChange={setQuery}
-          onSelect={(inst) => {
-            setQuery(inst.symbol);
-            setDebouncedQuery(inst.symbol);
-            setOffset(0);
-          }}
-          placeholder="Search symbol or company name (e.g., RELIANCE, TCS, HDFCBANK)..."
-          className="w-full max-w-sm"
-          inputClassName="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
-        />
+        <div className="w-full max-w-sm space-y-1">
+          <label className="block text-slate-400">Search Instrument</label>
+          <InstrumentAutocomplete
+            value={query}
+            exchange={exchange || undefined}
+            onChange={setQuery}
+            onSelect={(inst) => {
+              setQuery(inst.symbol);
+              setDebouncedQuery(inst.symbol);
+              setOffset(0);
+            }}
+            placeholder="Search symbol or company name (e.g., RELIANCE, TCS, HDFCBANK)..."
+            className="w-full"
+            inputClassName="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+          />
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">

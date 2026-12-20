@@ -40,22 +40,28 @@ export default function WatchlistsPage() {
     <div className="space-y-4">
       <PageHeader title="Watchlists" subtitle="Create and track NSE, BSE, and MCX focus lists" />
       <form onSubmit={createWatchlist} className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
-        <div className="flex flex-wrap gap-3">
-          <input
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Watchlist name"
-            className="w-48 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
-          />
-          <InstrumentAutocomplete
-            value={symbolQuery}
-            onChange={setSymbolQuery}
-            onSelect={(inst) => addSymbol(inst.canonical_symbol)}
-            clearOnSelect
-            placeholder="Type to search & add instrument..."
-            className="min-w-[240px] flex-1"
-          />
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="w-48 space-y-1">
+            <span className="block text-slate-400">Watchlist Name</span>
+            <input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Swing Focus List"
+              className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+            />
+          </label>
+          <div className="min-w-[240px] flex-1 space-y-1">
+            <label className="block text-slate-400">Search & Add Instrument</label>
+            <InstrumentAutocomplete
+              value={symbolQuery}
+              onChange={setSymbolQuery}
+              onSelect={(inst) => addSymbol(inst.canonical_symbol)}
+              clearOnSelect
+              placeholder="Type to search & add instrument..."
+              className="w-full"
+            />
+          </div>
           <button
             type="button"
             onClick={() => addSymbol(symbolQuery)}

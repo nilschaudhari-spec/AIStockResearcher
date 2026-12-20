@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { PageHeader } from "@/components/layout/page_header";
 import { StructuredDataCard } from "@/components/common/structured_data_card";
+import { PageHeader } from "@/components/layout/page_header";
 import { apiRequest } from "@/services/api_client";
 
 export default function DerivativesPage() {
@@ -55,15 +55,30 @@ export default function DerivativesPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Derivatives & Options Lab" subtitle="Greeks, Implied Volatility solver, Futures basis/OI buildup & Strategy Payoff" />
-      <div className="flex flex-wrap gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
-        <input type="number" value={spot} onChange={(e) => setSpot(Number(e.target.value))} placeholder="Spot" className="w-28 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
-        <input type="number" value={strike} onChange={(e) => setStrike(Number(e.target.value))} placeholder="Strike" className="w-28 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
-        <input type="number" value={futuresPrice} onChange={(e) => setFuturesPrice(Number(e.target.value))} placeholder="Futures" className="w-28 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
-        <input type="number" value={marketPrice} onChange={(e) => setMarketPrice(Number(e.target.value))} placeholder="Premium" className="w-28 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
-        <select value={optionType} onChange={(e) => setOptionType(e.target.value)} className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white">
-          <option value="CE">Call (CE)</option>
-          <option value="PE">Put (PE)</option>
-        </select>
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+        <label className="space-y-1">
+          <span className="block text-slate-400">Spot Price (₹)</span>
+          <input type="number" value={spot} onChange={(e) => setSpot(Number(e.target.value))} placeholder="Spot" className="w-28 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
+        </label>
+        <label className="space-y-1">
+          <span className="block text-slate-400">Strike Price (₹)</span>
+          <input type="number" value={strike} onChange={(e) => setStrike(Number(e.target.value))} placeholder="Strike" className="w-28 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
+        </label>
+        <label className="space-y-1">
+          <span className="block text-slate-400">Futures Price (₹)</span>
+          <input type="number" value={futuresPrice} onChange={(e) => setFuturesPrice(Number(e.target.value))} placeholder="Futures" className="w-28 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
+        </label>
+        <label className="space-y-1">
+          <span className="block text-slate-400">Option Premium (₹)</span>
+          <input type="number" value={marketPrice} onChange={(e) => setMarketPrice(Number(e.target.value))} placeholder="Premium" className="w-28 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
+        </label>
+        <label className="space-y-1">
+          <span className="block text-slate-400">Option Type</span>
+          <select value={optionType} onChange={(e) => setOptionType(e.target.value)} className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white">
+            <option value="CE">Call (CE)</option>
+            <option value="PE">Put (PE)</option>
+          </select>
+        </label>
         <button onClick={computeGreeks} className="rounded bg-blue-600 px-3 py-1.5 font-semibold text-white">Greeks</button>
         <button onClick={solveIv} className="rounded bg-indigo-600 px-3 py-1.5 font-semibold text-white">Solve IV</button>
         <button onClick={analyzeFutures} className="rounded bg-emerald-600 px-3 py-1.5 font-semibold text-white">Futures Basis</button>

@@ -20,6 +20,10 @@ export function ResearchReportView({ report }: { report: Record<string, unknown>
     ? (report["26_target_scenarios"] as unknown[])
     : [];
   const scoreBreakdown = (report["scoring_breakdown"] as Record<string, unknown>) || {};
+  const qualityGate = (report["quality_gate"] as Record<string, unknown>) || {};
+  const gateChecks = Array.isArray(qualityGate.checks)
+    ? (qualityGate.checks as Array<{ check: string; passed: boolean; detail: string }>)
+    : [];
   const sources = Array.isArray(report["34_sources"]) ? (report["34_sources"] as string[]) : [];
   const contradictions = Array.isArray(report["30_contradictory_evidence"])
     ? (report["30_contradictory_evidence"] as string[])
@@ -56,6 +60,61 @@ export function ResearchReportView({ report }: { report: Record<string, unknown>
         researchScore={Number(report["31_research_score"] ?? 50)}
         riskScore={Number(report["32_risk_score"] ?? 50)}
       />
+
+      {Object.keys(qualityGate).length > 0 && (
+        <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold text-white">Multi-Agent Quality Gate & Signal Confluence</h3>
+              <p className="text-slate-400">Filters low-conviction noise using deterministic evidence checks</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded-full border px-2.5 py-0.5 font-semibold capitalize ${
+                  qualityGate.conviction_tier === "high_conviction"
+                    ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-300"
+                    : qualityGate.conviction_tier === "moderate_conviction"
+                      ? "border-amber-700/60 bg-amber-950/50 text-amber-300"
+                      : "border-rose-700/60 bg-rose-950/50 text-rose-300"
+                }`}
+              >
+                {String(qualityGate.conviction_tier ?? "evaluating").replace(/_/g, " ")}
+              </span>
+              <span className="rounded-full border border-indigo-700/60 bg-indigo-950/50 px-2.5 py-0.5 font-mono text-indigo-300">
+                Checks: {String(qualityGate.checks_passed ?? 0)}/{String(qualityGate.checks_total ?? 0)} ({String(qualityGate.quality_gate_pass_pct ?? 0)}%)
+              </span>
+              <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 font-mono text-slate-200">
+                Evidence: {String(qualityGate.data_completeness_pct ?? 0)}%
+              </span>
+            </div>
+          </div>
+
+          {gateChecks.length > 0 && (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {gateChecks.map((gc) => (
+                <div
+                  key={gc.check}
+                  className={`rounded-lg border p-2 ${
+                    gc.passed
+                      ? "border-emerald-900/40 bg-emerald-950/20"
+                      : "border-rose-900/40 bg-rose-950/20"
+                  }`}
+                >
+                  <div className={`font-semibold ${gc.passed ? "text-emerald-300" : "text-rose-300"}`}>
+                    {gc.passed ? "✓ " : "✗ "}
+                    {gc.check}
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-slate-300">{gc.detail}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {qualityGate.accuracy_disclaimer ? (
+            <p className="text-[11px] text-amber-300/90">{String(qualityGate.accuracy_disclaimer)}</p>
+          ) : null}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-emerald-800/40 bg-emerald-950/20 p-4 text-xs">

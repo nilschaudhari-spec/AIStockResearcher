@@ -3,7 +3,10 @@
 from datetime import datetime, timezone
 from typing import Any
 
-from app.ai.scoring.composite_score import compute_composite_research_score
+from app.ai.scoring.composite_score import (
+    compute_composite_research_score,
+    evaluate_research_quality_gate,
+)
 
 
 def build_34_section_research_report(state: dict[str, Any]) -> dict[str, Any]:
@@ -30,6 +33,16 @@ def build_34_section_research_report(state: dict[str, Any]) -> dict[str, Any]:
         fundamental_data=fundamentals or None,
         news_summary=news or None,
         risk_summary=risk or None,
+    )
+    quality_gate = evaluate_research_quality_gate(
+        technical=tech,
+        patterns=patterns,
+        fundamental_data=fundamentals or None,
+        news_summary=news or None,
+        risk_summary=risk or None,
+        freshness=freshness,
+        contradictions=state.get("contradictions", []),
+        backtest_metrics=backtest.get("metrics"),
     )
 
     contradictions = state.get("contradictions", [])
@@ -94,4 +107,5 @@ def build_34_section_research_report(state: dict[str, Any]) -> dict[str, Any]:
         "33_limitations": limitations,
         "34_sources": sources,
         "scoring_breakdown": comp,
+        "quality_gate": quality_gate,
     }

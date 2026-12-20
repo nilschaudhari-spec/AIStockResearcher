@@ -26,9 +26,15 @@ export default function AlertsPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Alerts & Cooldown Rules" subtitle="Price, pattern, indicator, and risk alert triggers" />
-      <div className="flex gap-2 text-xs">
-        <InstrumentAutocomplete value={symbol} onChange={setSymbol} className="w-52" placeholder="Symbol..." />
-        <input type="number" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="w-28 rounded border border-slate-700 bg-slate-900 px-3 py-1.5 text-white" />
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+        <div className="space-y-1">
+          <label className="block text-slate-400">Instrument Symbol</label>
+          <InstrumentAutocomplete value={symbol} onChange={setSymbol} className="w-52" placeholder="Search symbol..." />
+        </div>
+        <label className="space-y-1">
+          <span className="block text-slate-400">Alert Price (₹)</span>
+          <input type="number" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="w-32 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
+        </label>
         <button onClick={addAlert} className="rounded bg-blue-600 px-4 py-1.5 font-semibold text-white">Create Alert</button>
       </div>
       <div className="space-y-2 text-xs">

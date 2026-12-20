@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
+import { PlainEnglishGuide } from "@/components/common/plain_english_guide";
 import { PageHeader } from "@/components/layout/page_header";
 import { FundamentalAnalysisPanel } from "@/components/research/fundamental_analysis";
 import { apiRequest } from "@/services/api_client";
@@ -57,12 +58,37 @@ export default function FundamentalsPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Fundamental Analysis" subtitle="Financial health, valuation, profitability, and peer comparison" />
-      <div className="flex flex-wrap gap-2 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
-        <InstrumentAutocomplete value={symbol} onChange={setSymbol} className="w-52" placeholder="Search symbol..." />
-        <input type="number" value={revenue} onChange={(e) => setRevenue(Number(e.target.value))} placeholder="Revenue" className="w-28 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
-        <input type="number" value={netProfit} onChange={(e) => setNetProfit(Number(e.target.value))} placeholder="Net Profit" className="w-28 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
-        <input type="number" value={eps} onChange={(e) => setEps(Number(e.target.value))} placeholder="EPS" className="w-20 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
-        <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} placeholder="Price" className="w-24 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
+      <PlainEnglishGuide
+        title="What is Fundamental Analysis?"
+        analogy="Imagine buying a neighborhood shop. Before becoming a partner, you check how much it sells, how much profit stays after expenses, how much loan (debt) it owes, and whether the asking price is fair. Fundamental Analysis does that exact health check for a company."
+        points={[
+          { label: "Revenue (Sales)", meaning: "Total money the business earns from selling products or services." },
+          { label: "Net Profit & EPS", meaning: "Actual profit left over after all costs, divided per share (EPS)." },
+          { label: "Debt-to-Equity", meaning: "How much loan the company has compared to its own money. Lower is usually safer." },
+          { label: "P/E Ratio (Fair Price)", meaning: "How many years of current profit you are paying for the stock today." },
+        ]}
+      />
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+        <div className="space-y-1">
+          <label className="block text-slate-400">Instrument Symbol</label>
+          <InstrumentAutocomplete value={symbol} onChange={setSymbol} className="w-52" placeholder="Search symbol..." />
+        </div>
+        <label className="space-y-1">
+          <span className="block text-slate-400">Revenue (₹ Cr)</span>
+          <input type="number" value={revenue} onChange={(e) => setRevenue(Number(e.target.value))} placeholder="Revenue" className="w-32 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
+        </label>
+        <label className="space-y-1">
+          <span className="block text-slate-400">Net Profit (₹ Cr)</span>
+          <input type="number" value={netProfit} onChange={(e) => setNetProfit(Number(e.target.value))} placeholder="Net Profit" className="w-32 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
+        </label>
+        <label className="space-y-1">
+          <span className="block text-slate-400">EPS (₹)</span>
+          <input type="number" value={eps} onChange={(e) => setEps(Number(e.target.value))} placeholder="EPS" className="w-24 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
+        </label>
+        <label className="space-y-1">
+          <span className="block text-slate-400">Current Price (₹)</span>
+          <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} placeholder="Price" className="w-28 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
+        </label>
         <button onClick={load} className="rounded bg-slate-700 px-3 py-1.5 font-semibold text-white">Fetch Stored</button>
         <button onClick={analyzeAndSave} className="rounded bg-blue-600 px-4 py-1.5 font-semibold text-white">Compute & Store</button>
       </div>

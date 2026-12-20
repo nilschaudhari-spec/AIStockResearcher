@@ -1,9 +1,12 @@
 import "@testing-library/jest-dom";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { AgentStatusGrid } from "@/components/agents/agent_status";
 import { BacktestResultsPanel } from "@/components/backtesting/backtest_results";
+import { PerformanceChart } from "@/components/backtesting/performance_chart";
 import { CandlestickChart } from "@/components/charts/candlestick_chart";
+import { IndicatorChart } from "@/components/charts/indicator_chart";
+import { VolumeChart } from "@/components/charts/volume_chart";
 import { DataStatusBadge } from "@/components/common/data_status";
 import { StructuredDataCard } from "@/components/common/structured_data_card";
 import { ResearchReportView } from "@/components/research/research_report";
@@ -271,5 +274,49 @@ describe("Frontend core components & formatters", () => {
     expect(screen.getByText("Bonus 1:1")).toBeInTheDocument();
     expect(screen.getByText("100 → 200")).toBeInTheDocument();
     expect(screen.getByText("₹180.00")).toBeInTheDocument();
+  });
+
+  it("displays exact date and price tooltips on pointer move across charts", () => {
+    const { container } = render(
+      <div>
+        <CandlestickChart
+          candles={[
+            { timestamp: "2026-11-10T00:00:00Z", open: 1300, high: 1350, low: 1290, close: 1340, volume: 10000 },
+            { timestamp: "2026-11-11T00:00:00Z", open: 1340, high: 1390, low: 1330, close: 1382.6, volume: 15000 },
+          ]}
+        />
+        <VolumeChart
+          candles={[
+            { timestamp: "2026-11-10T00:00:00Z", open: 1300, high: 1350, low: 1290, close: 1340, volume: 10000 },
+            { timestamp: "2026-11-11T00:00:00Z", open: 1340, high: 1390, low: 1330, close: 1382.6, volume: 15000 },
+          ]}
+        />
+        <IndicatorChart
+          title="RSI (14)"
+          values={[48.5, 62.3]}
+          timestamps={["2026-11-10T00:00:00Z", "2026-11-11T00:00:00Z"]}
+          prices={[1340, 1382.6]}
+        />
+        <PerformanceChart
+          curve={[
+            { timestamp: "2026-11-10T00:00:00Z", equity: 1000000 },
+            { timestamp: "2026-11-11T00:00:00Z", equity: 1050000 },
+          ]}
+        />
+      </div>
+    );
+
+    const svgs = container.querySelectorAll("svg");
+    svgs.forEach((svg) => {
+      svg.getBoundingClientRect = () =>
+        ({ left: 0, top: 0, right: 400, bottom: 200, width: 400, height: 200, x: 0, y: 0, toJSON: () => {} }) as DOMRect;
+      fireEvent.mouseMove(svg, { clientX: 380, clientY: 50 });
+    });
+
+    const tooltips = screen.getAllByRole("tooltip");
+    expect(tooltips.length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText(/1,382\.6|1382\.60/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/11 Nov 2026/).length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText(/10,50,000/).length).toBeGreaterThanOrEqual(1);
   });
 });

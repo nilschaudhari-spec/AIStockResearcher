@@ -106,8 +106,30 @@ export default function StockPage() {
       <CandlestickChart candles={candles} />
       <VolumeChart candles={candles} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {series.rsi_14 && <IndicatorChart title="RSI (14)" values={series.rsi_14} color="#f59e0b" />}
-        {series.macd && <IndicatorChart title="MACD" values={series.macd} color="#38bdf8" />}
+        {series.rsi_14 && (() => {
+          const aligned = candles.slice(-series.rsi_14.length);
+          return (
+            <IndicatorChart
+              title="RSI (14)"
+              values={series.rsi_14}
+              timestamps={aligned.map((c) => c.timestamp)}
+              prices={aligned.map((c) => c.close)}
+              color="#f59e0b"
+            />
+          );
+        })()}
+        {series.macd && (() => {
+          const aligned = candles.slice(-series.macd.length);
+          return (
+            <IndicatorChart
+              title="MACD"
+              values={series.macd}
+              timestamps={aligned.map((c) => c.timestamp)}
+              prices={aligned.map((c) => c.close)}
+              color="#38bdf8"
+            />
+          );
+        })()}
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <PatternOverlay patterns={patterns} />

@@ -4,9 +4,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.news import NewsArticle
-from app.news_intelligence.impact import detect_contradictory_news
+from app.news_intelligence.impact import build_plain_english_impact, detect_contradictory_news
 from app.news_intelligence.ingestion import NewsProviderAdapter, process_raw_news
 from app.news_intelligence.normalization import RawNewsItem
+from app.schemas.news import NewsArticleOut, NewsImpactDetails
 
 
 async def ingest_news_items(db: AsyncSession, items: list[RawNewsItem]) -> dict:
@@ -47,10 +48,26 @@ async def query_news(
 
     sentiments = [a.sentiment_label for a in filtered]
     avg_sentiment = round(sum(a.sentiment_score for a in filtered) / len(filtered), 3) if filtered else 0.0
+    enriched: list[NewsArticleOut] = []
+    for art in filtered:
+        details = build_plain_english_impact(
+            title=art.title,
+            summary=art.summary,
+            event_type=art.event_type,
+            sentiment_label=art.sentiment_label,
+            sentiment_score=art.sentiment_score,
+            impact_score=art.impact_score,
+            symbols=list(art.symbols or []),
+            sectors=list(art.sectors or []),
+        )
+        out = NewsArticleOut.model_validate(art)
+        out.impact_details = NewsImpactDetails.model_validate(details)
+        enriched.append(out)
+
     return {
-        "count": len(filtered),
+        "count": len(enriched),
         "avg_sentiment_score": avg_sentiment,
         "contradictory_news": detect_contradictory_news(sentiments),
         "provider_status": NewsProviderAdapter().status(),
-        "articles": filtered,
+        "articles": enriched,
     }

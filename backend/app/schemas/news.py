@@ -11,6 +11,30 @@ class NewsIngestRequest(BaseModel):
     items: list[RawNewsItem] = Field(min_length=1)
 
 
+class StockImpactItem(BaseModel):
+    symbol: str
+    stock_name: str
+    sector: str
+    expected_direction: str
+    impact_strength: str
+    impact_score_pct: float
+    simple_reason: str
+    what_to_watch: str
+    time_horizon: str
+
+
+class NewsImpactDetails(BaseModel):
+    event_label: str
+    direction: str
+    sentiment: str
+    impact_level: str
+    impact_score_pct: float
+    simple_summary: str
+    stock_impacts: list[StockImpactItem] = Field(default_factory=list)
+    sector_ripple: str
+    risk_reminder: str
+
+
 class NewsArticleOut(BaseModel):
     id: str
     title: str
@@ -25,5 +49,6 @@ class NewsArticleOut(BaseModel):
     impact_score: float
     symbols: list[str]
     sectors: list[str]
+    impact_details: NewsImpactDetails | None = None
 
     model_config = {"from_attributes": True}

@@ -18,6 +18,13 @@ export interface ScannerResultItem {
   risk_score: number;
   trigger: string;
   evidence: string[];
+  recommendation?: "BUY" | "HOLD" | "SELL" | string;
+  entry_price?: number;
+  entry_zone?: string;
+  target_price?: number;
+  stop_loss?: number;
+  risk_reward_ratio?: number;
+  signal_reason?: string;
   timestamp: string;
 }
 

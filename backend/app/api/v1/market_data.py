@@ -7,6 +7,7 @@ from app.api.deps import get_current_user, require_permission
 from app.core.exceptions import NotFoundError
 from app.database.session import get_db
 from app.market_data.base import ProviderHealth, QuoteSnapshot
+from app.market_data.global_overview import fetch_market_overview
 from app.market_regime.classifier import classify_market_regime
 from app.models.user import User
 from app.schemas.market_data import (
@@ -106,6 +107,16 @@ async def refresh_symbol_market_data(
         "inserted": inserted,
         "quote": quote.model_dump(mode="json") if quote else None,
     }
+
+
+@router.get("/overview")
+async def get_market_overview(
+    refresh: bool = Query(default=False),
+    _: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Return live GIFT Nifty status, global indices, all Indian sectors, and NSE/BSE breadth."""
+    return await fetch_market_overview(db, force_refresh=refresh)
 
 
 @router.get("/regime")

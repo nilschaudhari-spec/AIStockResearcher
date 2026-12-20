@@ -27,6 +27,13 @@ class ScannerResultItem(BaseModel):
     risk_score: float
     trigger: str
     evidence: list[str] = Field(default_factory=list)
+    recommendation: str = "HOLD"
+    entry_price: float = 0.0
+    entry_zone: str = ""
+    target_price: float = 0.0
+    stop_loss: float = 0.0
+    risk_reward_ratio: float = 0.0
+    signal_reason: str = ""
     timestamp: datetime
 
 

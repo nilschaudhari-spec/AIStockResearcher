@@ -35,4 +35,5 @@ def classify_market_regime(
         "volatility_regime": vol_regime,
         "breadth": breadth,
         "top_sectors": sectors[:5],
+        "all_sectors": sectors,
     }

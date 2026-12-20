@@ -8,6 +8,7 @@ import { NewsOverlay } from "@/components/charts/news_overlay";
 import { PatternOverlay } from "@/components/charts/pattern_overlay";
 import { VolumeChart } from "@/components/charts/volume_chart";
 import { DataStatusBadge } from "@/components/common/data_status";
+import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
 import { PageHeader } from "@/components/layout/page_header";
 import { ResearchReportView } from "@/components/research/research_report";
 import { useMarketData } from "@/hooks/use_market_data";
@@ -80,10 +81,11 @@ export default function StockPage() {
       )}
 
       <div className="flex flex-wrap gap-2 text-xs">
-        <input
+        <InstrumentAutocomplete
           value={symbol}
-          onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-          className="rounded border border-slate-700 bg-slate-900 px-3 py-1.5 text-white"
+          onChange={setSymbol}
+          className="w-56"
+          placeholder="Search NSE/BSE/MCX symbol..."
         />
         <button
           disabled={refreshing}

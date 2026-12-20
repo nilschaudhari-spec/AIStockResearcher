@@ -1,5 +1,7 @@
 "use client";
 
+import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
+
 export function StrategyForm({
   symbol,
   fastEma,
@@ -23,10 +25,10 @@ export function StrategyForm({
     <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs sm:grid-cols-6">
       <div>
         <label className="mb-1 block text-slate-400">Symbol</label>
-        <input
+        <InstrumentAutocomplete
           value={symbol}
-          onChange={(e) => onChange("symbol", e.target.value)}
-          className="w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+          onChange={(val) => onChange("symbol", val)}
+          placeholder="Search symbol..."
         />
       </div>
       <div>

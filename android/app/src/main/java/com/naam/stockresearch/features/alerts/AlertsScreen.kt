@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.naam.stockresearch.core.ui.InstrumentAutocompleteField
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.naam.stockresearch.core.security.SecurityGuard
@@ -49,7 +50,7 @@ fun AlertsScreen(viewModel: AlertsViewModel = hiltViewModel()) {
         Text("Alerts & Notifications", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(value = symbol, onValueChange = { symbol = it }, label = { Text("Symbol") }, modifier = Modifier.weight(1f))
+            InstrumentAutocompleteField(value = symbol, onValueChange = { symbol = it }, label = "Symbol", modifier = Modifier.weight(1f))
             OutlinedTextField(value = threshold, onValueChange = { threshold = it }, label = { Text("Price") }, modifier = Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))

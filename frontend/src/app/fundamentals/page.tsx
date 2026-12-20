@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
 import { PageHeader } from "@/components/layout/page_header";
 import { FundamentalAnalysisPanel } from "@/components/research/fundamental_analysis";
 import { apiRequest } from "@/services/api_client";
@@ -57,7 +58,7 @@ export default function FundamentalsPage() {
     <div className="space-y-4">
       <PageHeader title="Fundamental Analysis" subtitle="Financial health, valuation, profitability, and peer comparison" />
       <div className="flex flex-wrap gap-2 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
-        <input value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
+        <InstrumentAutocomplete value={symbol} onChange={setSymbol} className="w-52" placeholder="Search symbol..." />
         <input type="number" value={revenue} onChange={(e) => setRevenue(Number(e.target.value))} placeholder="Revenue" className="w-28 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
         <input type="number" value={netProfit} onChange={(e) => setNetProfit(Number(e.target.value))} placeholder="Net Profit" className="w-28 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
         <input type="number" value={eps} onChange={(e) => setEps(Number(e.target.value))} placeholder="EPS" className="w-20 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />

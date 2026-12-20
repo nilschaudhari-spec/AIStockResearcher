@@ -16,6 +16,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.naam.stockresearch.core.security.SecurityGuard
+import com.naam.stockresearch.core.ui.InstrumentAutocompleteField
 import com.naam.stockresearch.data.model.CandleDto
 import com.naam.stockresearch.domain.repository.MarketRepository
 import com.naam.stockresearch.utils.Formatters
@@ -55,7 +56,13 @@ fun InteractiveChartScreen(viewModel: InteractiveChartViewModel = hiltViewModel(
         Text("Interactive OHLC Chart", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(value = symbol, onValueChange = { symbol = it }, modifier = Modifier.weight(1f))
+            InstrumentAutocompleteField(
+                value = symbol,
+                onValueChange = { symbol = it },
+                onSelect = { viewModel.load(it.canonicalSymbol, timeframe) },
+                label = "Symbol",
+                modifier = Modifier.weight(1f)
+            )
             Button(onClick = { viewModel.load(symbol, timeframe) }) { Text("Load") }
         }
         Spacer(Modifier.height(8.dp))

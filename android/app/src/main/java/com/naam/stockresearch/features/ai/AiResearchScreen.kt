@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.naam.stockresearch.core.ui.InstrumentAutocompleteField
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.naam.stockresearch.domain.repository.MarketRepository
@@ -46,7 +47,7 @@ fun AiResearchScreen(viewModel: AiResearchViewModel = hiltViewModel()) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
         Text("Agentic AI Research", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(value = symbol, onValueChange = { symbol = it.uppercase() }, label = { Text("Symbol") }, modifier = Modifier.fillMaxWidth())
+        InstrumentAutocompleteField(value = symbol, onValueChange = { symbol = it }, label = "Symbol", modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(value = prompt, onValueChange = { prompt = it }, label = { Text("Research Prompt") }, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))

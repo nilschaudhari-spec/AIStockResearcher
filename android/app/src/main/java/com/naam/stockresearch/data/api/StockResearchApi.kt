@@ -26,7 +26,11 @@ interface StockResearchApi {
     suspend fun login(@Body request: LoginRequest): TokenResponse
 
     @GET("instruments")
-    suspend fun getInstruments(@Query("exchange") exchange: String? = null): List<InstrumentDto>
+    suspend fun getInstruments(
+        @Query("exchange") exchange: String? = null,
+        @Query("q") query: String? = null,
+        @Query("limit") limit: Int = 25
+    ): List<InstrumentDto>
 
     @GET("market-data/candles/{symbol}")
     suspend fun getCandles(

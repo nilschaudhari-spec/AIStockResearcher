@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.naam.stockresearch.core.ui.InstrumentAutocompleteField
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.naam.stockresearch.core.security.SecurityGuard
@@ -42,7 +43,7 @@ fun RiskScreen(viewModel: RiskViewModel = hiltViewModel()) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text("Independent Risk Engine", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(value = symbol, onValueChange = { symbol = it }, label = { Text("Symbol") }, modifier = Modifier.fillMaxWidth())
+        InstrumentAutocompleteField(value = symbol, onValueChange = { symbol = it }, label = "Symbol", modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(value = entry, onValueChange = { entry = it }, label = { Text("Entry") }, modifier = Modifier.weight(1f))
             OutlinedTextField(value = stop, onValueChange = { stop = it }, label = { Text("Stop") }, modifier = Modifier.weight(1f))

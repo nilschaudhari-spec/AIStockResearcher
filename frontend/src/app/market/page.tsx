@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/page_header";
 import { DataStatusBadge } from "@/components/common/data_status";
+import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
 import {
   fetchInstruments,
   fetchInstrumentStats,
@@ -145,12 +146,18 @@ export default function MarketPage() {
             </button>
           ))}
         </div>
-        <input
-          type="text"
+        <InstrumentAutocomplete
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          exchange={exchange || undefined}
+          onChange={setQuery}
+          onSelect={(inst) => {
+            setQuery(inst.symbol);
+            setDebouncedQuery(inst.symbol);
+            setOffset(0);
+          }}
           placeholder="Search symbol or company name (e.g., RELIANCE, TCS, HDFCBANK)..."
-          className="w-full max-w-sm rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white placeholder-slate-500"
+          className="w-full max-w-sm"
+          inputClassName="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
         />
       </div>
 

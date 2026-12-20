@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
 import { PageHeader } from "@/components/layout/page_header";
 import { StructuredDataCard } from "@/components/common/structured_data_card";
 import { apiRequest } from "@/services/api_client";
@@ -29,7 +30,7 @@ export default function PaperTradingPage() {
     <div className="space-y-6">
       <PageHeader title="Paper Trading (Virtual Capital)" subtitle="Strictly isolated from live brokerage accounts" />
       <div className="flex flex-wrap gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
-        <input value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
+        <InstrumentAutocomplete value={symbol} onChange={setSymbol} className="w-52" placeholder="Search symbol..." />
         <select value={side} onChange={(e) => setSide(e.target.value)} className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white">
           <option value="BUY">BUY</option>
           <option value="SELL">SELL</option>

@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.naam.stockresearch.core.ui.InstrumentAutocompleteField
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.naam.stockresearch.core.security.SecurityGuard
@@ -47,7 +48,7 @@ fun StockResearchScreen(viewModel: StockResearchViewModel = hiltViewModel()) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
         Text("Stock Technical Research", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(value = symbol, onValueChange = { symbol = it }, label = { Text("Canonical Symbol") }, modifier = Modifier.fillMaxWidth())
+        InstrumentAutocompleteField(value = symbol, onValueChange = { symbol = it }, label = "Canonical Symbol", modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         Button(onClick = { viewModel.load(symbol) }, modifier = Modifier.fillMaxWidth()) { Text("Analyze Symbol") }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

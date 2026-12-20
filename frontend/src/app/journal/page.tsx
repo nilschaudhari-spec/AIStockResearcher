@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
 import { PageHeader } from "@/components/layout/page_header";
 import { StructuredDataCard } from "@/components/common/structured_data_card";
 import { apiRequest } from "@/services/api_client";
@@ -40,7 +41,7 @@ export default function JournalPage() {
     <div className="space-y-4">
       <PageHeader title="Trade Journal & Behavioral Analytics" subtitle="Log trades, setups, and emotional discipline" />
       <form onSubmit={addEntry} className="flex flex-wrap gap-2 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
-        <input value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} className="w-36 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
+        <InstrumentAutocomplete value={symbol} onChange={setSymbol} className="w-48" placeholder="Search symbol..." />
         <input type="number" value={entryPrice} onChange={(e) => setEntryPrice(Number(e.target.value))} className="w-24 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
         <input type="number" value={exitPrice} onChange={(e) => setExitPrice(Number(e.target.value))} className="w-24 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />
         <input type="number" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} className="w-20 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white" />

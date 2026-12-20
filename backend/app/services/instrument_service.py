@@ -96,7 +96,11 @@ async def search_instruments(
     if sector:
         stmt = stmt.where(Instrument.sector == sector)
     if query:
-        q = f"%{query.strip()}%"
+        clean_q = query.strip()
+        q = f"%{clean_q}%"
+        prefix_q = f"{clean_q}%"
+        from sqlalchemy import case
+
         stmt = stmt.where(
             or_(
                 Instrument.symbol.ilike(q),
@@ -104,5 +108,16 @@ async def search_instruments(
                 Instrument.canonical_symbol.ilike(q),
             )
         )
-    stmt = stmt.order_by(Instrument.canonical_symbol.asc()).offset(offset).limit(limit)
+        rank = case(
+            (Instrument.symbol.ilike(clean_q), 0),
+            (Instrument.canonical_symbol.ilike(clean_q), 0),
+            (Instrument.symbol.ilike(prefix_q), 1),
+            (Instrument.canonical_symbol.ilike(prefix_q), 2),
+            (Instrument.name.ilike(prefix_q), 3),
+            else_=4,
+        )
+        stmt = stmt.order_by(rank.asc(), Instrument.exchange.asc(), Instrument.symbol.asc())
+    else:
+        stmt = stmt.order_by(Instrument.canonical_symbol.asc())
+    stmt = stmt.offset(offset).limit(limit)
     return list((await db.execute(stmt)).scalars().all())

@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.naam.stockresearch.core.ui.InstrumentAutocompleteField
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.naam.stockresearch.core.security.SecurityGuard
@@ -38,7 +39,7 @@ fun PatternsScreen(viewModel: PatternsViewModel = hiltViewModel()) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text("Candlestick, Chart & Breakout Patterns", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(value = symbol, onValueChange = { symbol = it }, modifier = Modifier.fillMaxWidth())
+        InstrumentAutocompleteField(value = symbol, onValueChange = { symbol = it }, label = "Symbol", modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         Button(onClick = { viewModel.detect(symbol) }, modifier = Modifier.fillMaxWidth()) { Text("Scan Patterns") }
         Spacer(Modifier.height(12.dp))

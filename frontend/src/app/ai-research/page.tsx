@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AgentLogsPanel } from "@/components/agents/agent_logs";
 import { AgentWorkflowDiagram } from "@/components/agents/agent_workflow";
+import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
 import { PageHeader } from "@/components/layout/page_header";
 import { ResearchReportView } from "@/components/research/research_report";
 import { apiRequest } from "@/services/api_client";
@@ -63,10 +64,12 @@ export default function AIResearchPage() {
       />
       <AgentWorkflowDiagram />
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
-        <input
+        <InstrumentAutocomplete
           value={symbol}
-          onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-          className="w-40 rounded border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+          onChange={setSymbol}
+          className="w-52"
+          inputClassName="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-indigo-500 focus:outline-none"
+          placeholder="Search symbol..."
         />
         <input
           value={prompt}

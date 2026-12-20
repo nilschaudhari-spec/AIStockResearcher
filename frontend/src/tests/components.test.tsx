@@ -8,6 +8,7 @@ import { CandlestickChart } from "@/components/charts/candlestick_chart";
 import { IndicatorChart } from "@/components/charts/indicator_chart";
 import { VolumeChart } from "@/components/charts/volume_chart";
 import { DataStatusBadge } from "@/components/common/data_status";
+import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
 import { StructuredDataCard } from "@/components/common/structured_data_card";
 import { ResearchReportView } from "@/components/research/research_report";
 import { ResearchScoreCard } from "@/components/research/research_score";
@@ -318,5 +319,22 @@ describe("Frontend core components & formatters", () => {
     expect(screen.getAllByText(/1,382\.6|1382\.60/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/11 Nov 2026/).length).toBeGreaterThanOrEqual(3);
     expect(screen.getAllByText(/10,50,000/).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("filters InstrumentAutocomplete dropdown on each typed letter", () => {
+    let current = "";
+    const { rerender } = render(
+      <InstrumentAutocomplete value={current} onChange={(val) => { current = val; }} />
+    );
+    const input = screen.getByRole("combobox");
+    fireEvent.focus(input);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    expect(screen.getByText("NSE:RELIANCE")).toBeInTheDocument();
+    expect(screen.getByText("NSE:TCS")).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: "TC" } });
+    rerender(<InstrumentAutocomplete value="TC" onChange={(val) => { current = val; }} />);
+    expect(screen.getByText("NSE:TCS")).toBeInTheDocument();
+    expect(screen.queryByText("NSE:RELIANCE")).not.toBeInTheDocument();
   });
 });

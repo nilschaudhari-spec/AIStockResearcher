@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { InstrumentAutocomplete } from "@/components/common/instrument_autocomplete";
 import { PageHeader } from "@/components/layout/page_header";
 import { apiRequest } from "@/services/api_client";
 
@@ -40,11 +41,11 @@ export default function NewsPage() {
         <input value={source} onChange={(e) => setSource(e.target.value)} placeholder="Source" className="w-36 rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-white" />
         <button className="rounded bg-blue-600 px-4 py-1.5 font-semibold text-white">Ingest & Score</button>
       </form>
-      <input
+      <InstrumentAutocomplete
         value={symbol}
-        onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-        placeholder="Filter by canonical symbol (e.g. NSE:RELIANCE)"
-        className="w-72 rounded border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white"
+        onChange={setSymbol}
+        placeholder="Filter by symbol (e.g. NSE:RELIANCE)"
+        className="w-72"
       />
       <div className="space-y-3">
         {articles.map((a, idx) => (

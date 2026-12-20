@@ -31,5 +31,14 @@ class BacktestRequest(BaseModel):
     strategy_id: str | None = None
     benchmark_symbol: str | None = None
     strategy_config: dict[str, Any] = Field(default_factory=dict)
+    corporate_actions: list[dict[str, Any]] | dict[str, Any] | None = None
+    adjust_historical_bars: bool | None = None
     run_walk_forward: bool = True
     run_monte_carlo: bool = True
+
+
+class CorporateActionPreviewRequest(BaseModel):
+    canonical_symbol: str
+    timeframe: str = "1D"
+    limit: int = Field(default=120, ge=5, le=1000)
+    corporate_actions: list[dict[str, Any]] | dict[str, Any] = Field(default_factory=list)

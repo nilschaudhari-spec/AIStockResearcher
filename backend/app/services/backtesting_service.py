@@ -3,13 +3,14 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.backtesting.corporate_actions import adjust_candles_for_corporate_actions
 from app.backtesting.engine import run_backtest
 from app.backtesting.monte_carlo import run_monte_carlo
 from app.backtesting.walk_forward import run_walk_forward
 from app.core.exceptions import NotFoundError
 from app.models.backtest import BacktestRun
 from app.models.strategy import Strategy
-from app.schemas.backtest import BacktestRequest, StrategyCreate
+from app.schemas.backtest import BacktestRequest, CorporateActionPreviewRequest, StrategyCreate
 from app.services.market_data_service import fetch_symbol_candles
 
 
@@ -48,6 +49,10 @@ async def execute_and_save_backtest(
         raise NotFoundError(f"No historical candles available for {req.canonical_symbol}")
 
     cfg = dict(req.strategy_config)
+    if req.corporate_actions is not None:
+        cfg["corporate_actions"] = req.corporate_actions
+    if req.adjust_historical_bars is not None:
+        cfg["adjust_historical_bars"] = req.adjust_historical_bars
     if req.strategy_id:
         strat = (
             await db.execute(select(Strategy).where(Strategy.id == req.strategy_id, Strategy.user_id == user_id))
@@ -96,6 +101,24 @@ async def execute_and_save_backtest(
         "walk_forward": walk_forward,
         "monte_carlo": monte_carlo,
         **res,
+    }
+
+
+async def preview_corporate_action_adjustment(
+    db: AsyncSession, req: CorporateActionPreviewRequest
+) -> dict:
+    bars, freshness, _ = await fetch_symbol_candles(db, req.canonical_symbol, req.timeframe, limit=req.limit)
+    if not bars:
+        raise NotFoundError(f"No historical candles available for {req.canonical_symbol}")
+    adjusted, log = adjust_candles_for_corporate_actions(bars, req.corporate_actions)
+    return {
+        "canonical_symbol": req.canonical_symbol.upper(),
+        "timeframe": req.timeframe,
+        "freshness": freshness.model_dump(mode="json"),
+        "adjustments": log,
+        "sample_before": [b.model_dump(mode="json") for b in bars[:5]],
+        "sample_after": [b.model_dump(mode="json") for b in adjusted[:5]],
+        "latest_bar": adjusted[-1].model_dump(mode="json") if adjusted else None,
     }
 
 

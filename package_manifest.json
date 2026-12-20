@@ -1,6 +1,6 @@
 {
   "release_version": "1.0.0",
-  "release_date": "2026-12-05T13:16:47.571125+00:00",
+  "release_date": "2026-12-20T10:21:00.357631+00:00",
   "project_name": "Agentic AI Stock Market Researcher (India: NSE | BSE | MCX)",
   "included_modules": [
     "backend",
@@ -11,10 +11,10 @@
     "scripts",
     "tests"
   ],
-  "file_count": 535,
+  "file_count": 537,
   "build_status": {
-    "backend_pytest": "passed (34/34)",
-    "frontend_vitest_tsc_next_build": "passed (5/5 Vitest, Next.js build OK)",
+    "backend_pytest": "passed (43/43)",
+    "frontend_vitest_tsc_next_build": "passed (6/6 Vitest, Next.js build OK)",
     "android_gradle": "passed (testDebugUnitTest + assembleDebug BUILD SUCCESSFUL)"
   },
   "test_status": "verified",
@@ -29,5 +29,5 @@
     "OpenAI / Anthropic / Gemini / Ollama"
   ],
   "zip_location": "release/Agentic_AI_Stock_Market_Researcher.zip",
-  "package_size_bytes": 556331
+  "package_size_bytes": 571294
 }

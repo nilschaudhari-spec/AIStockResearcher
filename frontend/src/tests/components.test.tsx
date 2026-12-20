@@ -200,4 +200,76 @@ describe("Frontend core components & formatters", () => {
     expect(screen.getByText("1.5%")).toBeInTheDocument();
     expect(screen.getByText("NSE:RELIANCE")).toBeInTheDocument();
   });
+
+  it("renders BacktestResultsPanel corporate action ledger and cash summary", () => {
+    render(
+      <BacktestResultsPanel
+        data={{
+          id: "bt-ca",
+          canonical_symbol: "NSE:RELIANCE",
+          timeframe: "1D",
+          initial_capital: 1000000,
+          final_equity: 1012000,
+          corporate_action_mode: "raw_bars_with_exdate_adjustment",
+          corporate_action_events: 2,
+          corporate_action_cash_summary: {
+            dividends_received: 5000,
+            rights_cash_outflow: 12000,
+            fractional_cash_in_lieu: 450,
+            demerger_cash_credit: 0,
+          },
+          corporate_action_log: [
+            {
+              ex_date: "2026-08-15",
+              type: "bonus",
+              description: "Bonus 1:1",
+              price_factor: 0.5,
+              share_multiplier: 2,
+              qty_before: 100,
+              qty_after: 200,
+              entry_price_before: 2400,
+              entry_price_after: 1200,
+              cash_delta: 0,
+              fractional_cash: 0,
+              terp: null,
+            },
+            {
+              ex_date: "2026-09-10",
+              type: "rights_issue",
+              description: "Rights 1:4 @ ₹100",
+              price_factor: 0.9,
+              share_multiplier: 1.25,
+              qty_before: 200,
+              qty_after: 250,
+              entry_price_before: 1200,
+              entry_price_after: 980,
+              cash_delta: -5000,
+              fractional_cash: 0,
+              terp: 180,
+            },
+          ],
+          metrics: {
+            total_return_pct: 1.2,
+            cagr_pct: 4.5,
+            win_rate_pct: 66.7,
+            profit_factor: 2.0,
+            expectancy: 1200,
+            avg_win: 3000,
+            avg_loss: -1000,
+            max_drawdown_pct: 2.1,
+            sharpe_ratio: 1.5,
+            sortino_ratio: 2.1,
+            exposure_pct: 60,
+            total_trades: 3,
+          },
+          trades: [],
+          equity_curve: [],
+        }}
+      />
+    );
+    expect(screen.getByText("Corporate Action Adjustments")).toBeInTheDocument();
+    expect(screen.getByText("Bonus 1:1")).toBeInTheDocument();
+    expect(screen.getByText("100 → 200")).toBeInTheDocument();
+    expect(screen.getByText("₹180.00")).toBeInTheDocument();
+  });
 });

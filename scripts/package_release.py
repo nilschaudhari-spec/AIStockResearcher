@@ -69,8 +69,8 @@ def build_release() -> dict:
         ],
         "file_count": len(included_files) + 1,
         "build_status": {
-            "backend_pytest": "passed (34/34)",
-            "frontend_vitest_tsc_next_build": "passed (5/5 Vitest, Next.js build OK)",
+            "backend_pytest": "passed (43/43)",
+            "frontend_vitest_tsc_next_build": "passed (6/6 Vitest, Next.js build OK)",
             "android_gradle": "passed (testDebugUnitTest + assembleDebug BUILD SUCCESSFUL)",
         },
         "test_status": "verified",

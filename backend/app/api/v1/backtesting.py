@@ -6,8 +6,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import require_permission
 from app.database.session import get_db
 from app.models.user import User
-from app.schemas.backtest import BacktestRequest
-from app.services.backtesting_service import execute_and_save_backtest, list_backtest_runs
+from app.schemas.backtest import BacktestRequest, CorporateActionPreviewRequest
+from app.services.backtesting_service import (
+    execute_and_save_backtest,
+    list_backtest_runs,
+    preview_corporate_action_adjustment,
+)
 
 router = APIRouter(prefix="/backtesting", tags=["Backtesting"])
 
@@ -19,6 +23,15 @@ async def run_backtest_endpoint(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     return await execute_and_save_backtest(db, current_user.id, payload)
+
+
+@router.post("/adjust-preview")
+async def adjust_preview_endpoint(
+    payload: CorporateActionPreviewRequest,
+    _: User = Depends(require_permission("backtest:run")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    return await preview_corporate_action_adjustment(db, payload)
 
 
 @router.get("/history")
